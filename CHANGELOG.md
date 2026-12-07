@@ -1,9 +1,21 @@
 # LegendGear Returns Changelog (1.2.0+)
 ## 1.3.0
 ### Added
+- Added spell system [WIP].
+---
+## 1.2.2
+### Update Notes
+Thanks to all the people who reported bugs to us!
+### Added
 - Added config options to disable emerald shard and emerald piece pickup sounds.
+### Changed
+- Improved heart pickups.
 ### Fixed
 - Fixed special pickup sounds not playing when the player's inventory is full but the hotbar still has space.
+- Fixed boomerang raytrace edge-case crash.
+- Fixed boomerang end crystal crash.
+- Fixed caltrops connecting to fences and walls.
+- Fixed Feather Charm unintentionally affecting items from other mods like slime boots from Tinkers' Construct.
 ---
 ## 1.2.1
 ### Fixed

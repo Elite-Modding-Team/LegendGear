@@ -158,15 +158,15 @@ public class LGItems
                 LGRegistry.setup(new LGItemFortuneCookie(), "fortune_cookie").setCreativeTab(LegendGear.TAB),
                 LGRegistry.setup(new LGItemSpottingScope(), "spotting_scope").setCreativeTab(LegendGear.TAB),
                 LGRegistry.setup(new LGItemBestBow(), "best_bow").setCreativeTab(LegendGear.TAB),
-                LGRegistry.setup(new LGItemSword(LGMaterials.TOOL_STARGLASS, EnumRarity.RARE), "starglass_sword").setCreativeTab(LegendGear.TAB),
-                LGRegistry.setup(new LGItemSpellTome(EnumRarity.RARE, LGSpellRegistry.FIRE), "fire_tome").setCreativeTab(LegendGear.TAB),
-                LGRegistry.setup(new LGItemSpellTome(EnumRarity.RARE, LGSpellRegistry.ICE), "ice_tome").setCreativeTab(LegendGear.TAB),
-                LGRegistry.setup(new LGItemSpellTome(EnumRarity.RARE, LGSpellRegistry.LIGHTNING), "lightning_tome").setCreativeTab(LegendGear.TAB),
-                LGRegistry.setup(new LGItemSpellTome(EnumRarity.RARE, LGSpellRegistry.STELLAR), "stellar_tome").setCreativeTab(LegendGear.TAB),
-                LGRegistry.setup(new LGItemSpellTome(EnumRarity.RARE, LGSpellRegistry.ENDER), "ender_tome").setCreativeTab(LegendGear.TAB),
-                LGRegistry.setup(new LGItemSpellTome(EnumRarity.RARE, LGSpellRegistry.WIND), "wind_tome").setCreativeTab(LegendGear.TAB),
-                LGRegistry.setup(new LGItemSpellTome(EnumRarity.EPIC, LGSpellRegistry.PHOENIX), "phoenix_tome").setCreativeTab(LegendGear.TAB),
-                LGRegistry.setup(new LGItemSpellTome(EnumRarity.RARE, LGSpellRegistry.SPIRIT), "spirit_tome").setCreativeTab(LegendGear.TAB)
+                LGRegistry.setup(new LGItemSword(LGMaterials.TOOL_STARGLASS, EnumRarity.RARE), "starglass_sword").setCreativeTab(LegendGear.TAB)
+                //LGRegistry.setup(new LGItemSpellTome(EnumRarity.RARE, LGSpellRegistry.FIRE), "fire_tome").setCreativeTab(LegendGear.TAB),
+                //LGRegistry.setup(new LGItemSpellTome(EnumRarity.RARE, LGSpellRegistry.ICE), "ice_tome").setCreativeTab(LegendGear.TAB),
+                //LGRegistry.setup(new LGItemSpellTome(EnumRarity.RARE, LGSpellRegistry.LIGHTNING), "lightning_tome").setCreativeTab(LegendGear.TAB),
+                //LGRegistry.setup(new LGItemSpellTome(EnumRarity.RARE, LGSpellRegistry.STELLAR), "stellar_tome").setCreativeTab(LegendGear.TAB),
+                //LGRegistry.setup(new LGItemSpellTome(EnumRarity.RARE, LGSpellRegistry.ENDER), "ender_tome").setCreativeTab(LegendGear.TAB),
+                //LGRegistry.setup(new LGItemSpellTome(EnumRarity.RARE, LGSpellRegistry.WIND), "wind_tome").setCreativeTab(LegendGear.TAB),
+                //LGRegistry.setup(new LGItemSpellTome(EnumRarity.EPIC, LGSpellRegistry.PHOENIX), "phoenix_tome").setCreativeTab(LegendGear.TAB),
+                //LGRegistry.setup(new LGItemSpellTome(EnumRarity.RARE, LGSpellRegistry.SPIRIT), "spirit_tome").setCreativeTab(LegendGear.TAB)
             );
 
         // ITEM BLOCKS
