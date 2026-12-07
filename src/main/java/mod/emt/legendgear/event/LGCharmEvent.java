@@ -79,7 +79,7 @@ public class LGCharmEvent
             // Needed so fall damage doesn't cause damage sounds while the Feather Charm is equipped
             if (BaublesApi.isBaubleEquipped(player, LGItems.FEATHER_CHARM) > 5)
             {
-                event.setCanceled(true);
+                event.setDamageMultiplier(0);
             }
         }
     }
