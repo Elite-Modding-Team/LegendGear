@@ -1,6 +1,8 @@
 package mod.emt.legendgear.event;
 
 import mod.emt.legendgear.config.LGConfig;
+
+import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
@@ -9,6 +11,7 @@ import net.minecraft.util.SoundCategory;
 import net.minecraft.world.World;
 import net.minecraftforge.event.entity.player.EntityItemPickupEvent;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.common.eventhandler.Event;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 import mod.emt.legendgear.LegendGear;
@@ -24,10 +27,20 @@ public class LGEntityItemPickupEvent
     public static void onEntityItemPickup(EntityItemPickupEvent event)
     {
         EntityPlayer player = event.getEntityPlayer();
-        ItemStack stack = event.getItem().getItem();
-        if (!canAccept(player, stack)) return;
-        Item item = event.getItem().getItem().getItem();
+        EntityItem entityItem = event.getItem();
+        ItemStack stack = entityItem.getItem();
+        Item item = stack.getItem();
+        int count = stack.getCount();
         World world = player.getEntityWorld();
+        if (item instanceof LGItemRecoveryHeart)
+        {
+            entityItem.setDead();
+            player.heal(count * 2);
+            world.playSound(null, player.getPosition(), LGSoundEvents.ITEM_RECOVERY_HEART_PICKUP.getSoundEvent(), SoundCategory.PLAYERS, 0.75F, 1F);
+            event.setResult(Event.Result.DENY);
+            return;
+        }
+        if (!canAccept(player, stack)) return;
         if (item == Items.EMERALD && LGConfig.GENERAL_SETTINGS.emeraldPickupSound)
         {
             world.playSound(null, player.getPosition(), LGSoundEvents.ITEM_EMERALD_DROP_PICKUP_LARGE.getSoundEvent(), SoundCategory.PLAYERS, 0.75F, 1F);
@@ -39,10 +52,6 @@ public class LGEntityItemPickupEvent
         else if (item instanceof LGItemEmeraldShard && LGConfig.GENERAL_SETTINGS.emeraldShardPickupSound)
         {
             world.playSound(null, player.getPosition(), LGSoundEvents.ITEM_EMERALD_DROP_PICKUP_SMALL.getSoundEvent(), SoundCategory.PLAYERS, 0.75F, 1F);
-        }
-        else if (item instanceof LGItemRecoveryHeart)
-        {
-            world.playSound(null, player.getPosition(), LGSoundEvents.ITEM_RECOVERY_HEART_PICKUP.getSoundEvent(), SoundCategory.PLAYERS, 0.75F, 1F);
         }
     }
 
