@@ -217,6 +217,7 @@ public class LGEntityMagicBoomerang extends EntityThrowable implements IEntityAd
         else if (result.typeOfHit == RayTraceResult.Type.BLOCK)
         {
             BlockPos blockPos = result.getBlockPos();
+            if (blockPos == null) return;
             IBlockState blockState = world.getBlockState(blockPos);
             Material mat = blockState.getMaterial();
             boolean solid = blockState.getCollisionBoundingBox(world, blockPos) != null;
