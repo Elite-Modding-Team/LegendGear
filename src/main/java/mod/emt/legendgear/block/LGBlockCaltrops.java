@@ -23,6 +23,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import mod.emt.legendgear.init.LGRegistry;
 import mod.emt.legendgear.init.LGSoundEvents;
+import org.jetbrains.annotations.NotNull;
 
 public class LGBlockCaltrops extends Block
 {
@@ -35,33 +36,38 @@ public class LGBlockCaltrops extends Block
         this.setSoundType(LGRegistry.CALTROPS);
     }
 
+    @SuppressWarnings("deprecation")
     @Override
-    public boolean isFullCube(IBlockState state)
+    public boolean isFullCube(@NotNull IBlockState state)
     {
         return false;
     }
 
+    @SuppressWarnings("deprecation")
     @Override
-    public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess source, BlockPos pos)
+    public @NotNull AxisAlignedBB getBoundingBox(@NotNull IBlockState state, @NotNull IBlockAccess source, @NotNull BlockPos pos)
     {
         return CALTROPS_AABB;
     }
 
+    @SuppressWarnings("deprecation")
     @Override
     @Nullable
-    public AxisAlignedBB getCollisionBoundingBox(IBlockState state, IBlockAccess world, BlockPos pos)
+    public AxisAlignedBB getCollisionBoundingBox(@NotNull IBlockState state, @NotNull IBlockAccess world, @NotNull BlockPos pos)
     {
         return NULL_AABB;
     }
 
+    @SuppressWarnings("deprecation")
     @Override
-    public boolean isOpaqueCube(IBlockState state)
+    public boolean isOpaqueCube(@NotNull IBlockState state)
     {
         return false;
     }
 
+    @SuppressWarnings("deprecation")
     @Override
-    public void neighborChanged(IBlockState state, World world, BlockPos pos, Block block, BlockPos fromPos)
+    public void neighborChanged(@NotNull IBlockState state, @NotNull World world, @NotNull BlockPos pos, @NotNull Block block, @NotNull BlockPos fromPos)
     {
         if (!canPlaceBlockAt(world, pos))
         {
@@ -72,7 +78,7 @@ public class LGBlockCaltrops extends Block
 
     @SideOnly(Side.CLIENT)
     @Override
-    public BlockRenderLayer getRenderLayer()
+    public @NotNull BlockRenderLayer getRenderLayer()
     {
         return BlockRenderLayer.CUTOUT;
     }
@@ -84,7 +90,7 @@ public class LGBlockCaltrops extends Block
     }
 
     @Override
-    public void onEntityCollision(World world, BlockPos pos, IBlockState state, Entity entity)
+    public void onEntityCollision(@NotNull World world, @NotNull BlockPos pos, @NotNull IBlockState state, @NotNull Entity entity)
     {
         if (entity instanceof EntityLivingBase && entity.onGround && !entity.isSneaking())
         {
@@ -102,8 +108,9 @@ public class LGBlockCaltrops extends Block
         }
     }
 
+    @SuppressWarnings("deprecation")
     @Override
-    public BlockFaceShape getBlockFaceShape(IBlockAccess worldIn, IBlockState state, BlockPos pos, EnumFacing face)
+    public @NotNull BlockFaceShape getBlockFaceShape(@NotNull IBlockAccess world, @NotNull IBlockState state, @NotNull BlockPos pos, @NotNull EnumFacing face)
     {
         return BlockFaceShape.UNDEFINED;
     }

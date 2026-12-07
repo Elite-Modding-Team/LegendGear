@@ -16,6 +16,8 @@ Thanks to all the people who reported bugs to us!
 - Fixed boomerang end crystal crash.
 - Fixed caltrops connecting to fences and walls.
 - Fixed Feather Charm unintentionally affecting items from other mods like slime boots from Tinkers' Construct.
+- Fixed caltrops model being inconsistent with older LegendGear versions.
+- Fixed Falling Stars spawning in other dimensions unintentionally like the Nether.
 ---
 ## 1.2.1
 ### Fixed
