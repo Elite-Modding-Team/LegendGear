@@ -8,7 +8,7 @@
 - Added config option to make recovery hearts only heal when the player isn't at full health.
 - Added config list to control what dimensions Falling Stars can spawn in.
 ### Changed
-- Whirlwind Boots will now allow you to walk on liquids like in the original LegendGear.
+- Whirlwind Boots will now allow you to run on liquids like in the original LegendGear.
 ### Fixed
 - Fixed recovery hearts not healing.
 ---
