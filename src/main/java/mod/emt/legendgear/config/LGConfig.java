@@ -99,6 +99,10 @@ public class LGConfig
         @Config.RangeInt(min = 0)
         public int fireMedallionBurnDuration = 20;
 
+        @Config.Name("Heal-Only Recovery Hearts")
+        @Config.Comment("Recovery hearts only heal when players have lost at least one heart of health")
+        public boolean recoveryHeartsHealOnly = false;
+
         @Config.Name("Lightning-Struck Blocks")
         @Config.Comment("Allows lightning conversions of grass, dirt and sand into lightning-struck variants")
         public boolean lightningStruckBlocks = true;

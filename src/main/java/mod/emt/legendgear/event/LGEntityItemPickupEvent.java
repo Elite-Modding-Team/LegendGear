@@ -34,10 +34,14 @@ public class LGEntityItemPickupEvent
         World world = player.getEntityWorld();
         if (item instanceof LGItemRecoveryHeart)
         {
-            entityItem.setDead();
-            player.heal(count * 2);
-            world.playSound(null, player.getPosition(), LGSoundEvents.ITEM_RECOVERY_HEART_PICKUP.getSoundEvent(), SoundCategory.PLAYERS, 0.75F, 1F);
-            event.setResult(Event.Result.DENY);
+            int healAmount = count * 2;
+            if (!LGConfig.GENERAL_SETTINGS.recoveryHeartsHealOnly || player.getHealth() <= player.getMaxHealth() - healAmount)
+            {
+                stack.shrink(count);
+                player.heal(healAmount);
+                world.playSound(null, player.getPosition(), LGSoundEvents.ITEM_RECOVERY_HEART_PICKUP.getSoundEvent(), SoundCategory.PLAYERS, 0.75F, 1F);
+            }
+            event.setCanceled(true);
             return;
         }
         if (!canAccept(player, stack)) return;
