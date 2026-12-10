@@ -8,6 +8,7 @@ import net.minecraft.block.SoundType;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.properties.PropertyBool;
 import net.minecraft.block.properties.PropertyDirection;
+import net.minecraft.block.state.BlockFaceShape;
 import net.minecraft.block.state.BlockStateContainer;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.EntityLivingBase;
@@ -29,6 +30,7 @@ import java.util.List;
 import mod.emt.legendgear.init.LGBlocks;
 import mod.emt.legendgear.init.LGSoundEvents;
 import mod.emt.legendgear.tileentity.LGTileEntitySwordPedestal;
+import org.jetbrains.annotations.NotNull;
 
 public class LGBlockSwordPedestal extends BlockContainer
 {
@@ -45,14 +47,15 @@ public class LGBlockSwordPedestal extends BlockContainer
         this.setDefaultState(blockState.getBaseState().withProperty(FACING, EnumFacing.NORTH).withProperty(HAS_SWORD, false));
     }
 
+    @SuppressWarnings("deprecation")
     @Override
-    public EnumBlockRenderType getRenderType(IBlockState state)
+    public @NotNull EnumBlockRenderType getRenderType(@NotNull IBlockState state)
     {
         return EnumBlockRenderType.MODEL;
     }
 
     @Override
-    public void breakBlock(World world, BlockPos pos, IBlockState state)
+    public void breakBlock(World world, @NotNull BlockPos pos, @NotNull IBlockState state)
     {
         LGTileEntitySwordPedestal te = (LGTileEntitySwordPedestal) world.getTileEntity(pos);
         if (te != null && !te.getContents().isEmpty() && !world.isRemote)
@@ -64,8 +67,9 @@ public class LGBlockSwordPedestal extends BlockContainer
         super.breakBlock(world, pos, state);
     }
 
+    @SuppressWarnings("deprecation")
     @Override
-    public IBlockState getStateFromMeta(int meta)
+    public @NotNull IBlockState getStateFromMeta(int meta)
     {
         return getDefaultState().withProperty(FACING, EnumFacing.byHorizontalIndex(meta & 3)).withProperty(HAS_SWORD, (meta & 8) != 0);
     }
@@ -78,41 +82,45 @@ public class LGBlockSwordPedestal extends BlockContainer
         return meta;
     }
 
+    @SuppressWarnings("deprecation")
     @Override
-    public boolean isFullCube(IBlockState state)
+    public boolean isFullCube(@NotNull IBlockState state)
     {
         return false;
     }
 
+    @SuppressWarnings("deprecation")
     @Override
-    public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess source, BlockPos pos)
+    public @NotNull AxisAlignedBB getBoundingBox(IBlockState state, @NotNull IBlockAccess source, @NotNull BlockPos pos)
     {
         EnumFacing facing = state.getValue(FACING);
         return (facing == EnumFacing.NORTH || facing == EnumFacing.SOUTH) ? AABB_NS : AABB_EW;
     }
 
+    @SuppressWarnings("deprecation")
     @Override
     @Nullable
-    public AxisAlignedBB getCollisionBoundingBox(IBlockState blockState, IBlockAccess world, BlockPos pos)
+    public AxisAlignedBB getCollisionBoundingBox(@NotNull IBlockState blockState, @NotNull IBlockAccess world, @NotNull BlockPos pos)
     {
         return getBoundingBox(blockState, world, pos);
     }
 
+    @SuppressWarnings("deprecation")
     @Override
-    public boolean isOpaqueCube(IBlockState state)
+    public boolean isOpaqueCube(@NotNull IBlockState state)
     {
         return false;
     }
 
     @SideOnly(Side.CLIENT)
     @Override
-    public BlockRenderLayer getRenderLayer()
+    public @NotNull BlockRenderLayer getRenderLayer()
     {
         return BlockRenderLayer.CUTOUT;
     }
 
     @Override
-    public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player, EnumHand hand, EnumFacing facing, float hitX, float hitY, float hitZ)
+    public boolean onBlockActivated(World world, @NotNull BlockPos pos, @NotNull IBlockState state, @NotNull EntityPlayer player, @NotNull EnumHand hand, @NotNull EnumFacing facing, float hitX, float hitY, float hitZ)
     {
         if (world.isRemote || hand != EnumHand.MAIN_HAND) return false;
 
@@ -148,44 +156,48 @@ public class LGBlockSwordPedestal extends BlockContainer
         return false;
     }
 
+    @SuppressWarnings("deprecation")
     @Override
-    public int getWeakPower(IBlockState state, IBlockAccess blockAccess, BlockPos pos, EnumFacing side)
+    public int getWeakPower(IBlockState state, @NotNull IBlockAccess blockAccess, @NotNull BlockPos pos, @NotNull EnumFacing side)
     {
         return state.getValue(HAS_SWORD) && side == EnumFacing.UP ? 15 : 0;
     }
 
+    @SuppressWarnings("deprecation")
     @Override
-    public boolean canProvidePower(IBlockState state)
+    public boolean canProvidePower(@NotNull IBlockState state)
     {
         return true;
     }
 
+    @SuppressWarnings("deprecation")
     @Override
-    public int getStrongPower(IBlockState state, IBlockAccess blockAccess, BlockPos pos, EnumFacing side)
+    public int getStrongPower(@NotNull IBlockState state, @NotNull IBlockAccess blockAccess, @NotNull BlockPos pos, @NotNull EnumFacing side)
     {
         return getWeakPower(state, blockAccess, pos, side);
     }
 
     @Override
-    protected BlockStateContainer createBlockState()
+    protected @NotNull BlockStateContainer createBlockState()
     {
         return new BlockStateContainer(this, FACING, HAS_SWORD);
     }
 
+    @SuppressWarnings("deprecation")
     @Override
-    public List<ItemStack> getDrops(IBlockAccess world, BlockPos pos, IBlockState state, int fortune)
+    public @NotNull List<ItemStack> getDrops(@NotNull IBlockAccess world, @NotNull BlockPos pos, @NotNull IBlockState state, int fortune)
     {
         return new ArrayList<>();
     }
 
     @Override
-    public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing facing, float hitX, float hitY, float hitZ, int meta, EntityLivingBase placer, EnumHand hand)
+    public @NotNull IBlockState getStateForPlacement(@NotNull World world, @NotNull BlockPos pos, @NotNull EnumFacing facing, float hitX, float hitY, float hitZ, int meta, EntityLivingBase placer, @NotNull EnumHand hand)
     {
         return getDefaultState().withProperty(FACING, placer.getHorizontalFacing().getOpposite());
     }
 
     @Override
-    public TileEntity createNewTileEntity(World world, int meta)
+    public TileEntity createNewTileEntity(@NotNull World world, int meta)
     {
         return new LGTileEntitySwordPedestal();
     }
@@ -193,5 +205,12 @@ public class LGBlockSwordPedestal extends BlockContainer
     private boolean isSword(ItemStack stack)
     {
         return !stack.isEmpty() && stack.getItem() instanceof ItemSword;
+    }
+
+    @SuppressWarnings("deprecation")
+    @Override
+    public @NotNull BlockFaceShape getBlockFaceShape(@NotNull IBlockAccess world, @NotNull IBlockState state, @NotNull BlockPos pos, @NotNull EnumFacing face)
+    {
+        return BlockFaceShape.UNDEFINED;
     }
 }

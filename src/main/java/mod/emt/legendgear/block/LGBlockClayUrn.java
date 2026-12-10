@@ -5,6 +5,7 @@ import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockContainer;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockFaceShape;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.item.EntityItem;
@@ -28,6 +29,7 @@ import java.util.List;
 import mod.emt.legendgear.init.LGRegistry;
 import mod.emt.legendgear.init.LGSoundEvents;
 import mod.emt.legendgear.tileentity.LGTileEntityClayUrn;
+import org.jetbrains.annotations.NotNull;
 
 public class LGBlockClayUrn extends BlockContainer
 {
@@ -40,46 +42,51 @@ public class LGBlockClayUrn extends BlockContainer
         this.setSoundType(LGRegistry.URN);
     }
 
+    @SuppressWarnings("deprecation")
     @Override
-    public boolean isFullCube(IBlockState state)
+    public boolean isFullCube(@NotNull IBlockState state)
     {
         return false;
     }
 
+    @SuppressWarnings("deprecation")
     @Override
-    public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess source, BlockPos pos)
+    public @NotNull AxisAlignedBB getBoundingBox(@NotNull IBlockState state, @NotNull IBlockAccess source, @NotNull BlockPos pos)
     {
         return URN_AABB;
     }
 
+    @SuppressWarnings("deprecation")
     @Override
-    public boolean shouldSideBeRendered(IBlockState blockState, IBlockAccess blockAccess, BlockPos pos, EnumFacing side)
+    public boolean shouldSideBeRendered(@NotNull IBlockState blockState, @NotNull IBlockAccess blockAccess, @NotNull BlockPos pos, @NotNull EnumFacing side)
     {
         return true;
     }
 
+    @SuppressWarnings("deprecation")
     @Override
     @Nullable
-    public AxisAlignedBB getCollisionBoundingBox(IBlockState blockState, IBlockAccess world, BlockPos pos)
+    public AxisAlignedBB getCollisionBoundingBox(@NotNull IBlockState blockState, @NotNull IBlockAccess world, @NotNull BlockPos pos)
     {
         return URN_AABB;
     }
 
+    @SuppressWarnings("deprecation")
     @Override
-    public boolean isOpaqueCube(IBlockState state)
+    public boolean isOpaqueCube(@NotNull IBlockState state)
     {
         return false;
     }
 
     @SideOnly(Side.CLIENT)
     @Override
-    public BlockRenderLayer getRenderLayer()
+    public @NotNull BlockRenderLayer getRenderLayer()
     {
         return BlockRenderLayer.CUTOUT;
     }
 
     @Override
-    public void onEntityCollision(World world, BlockPos pos, IBlockState state, Entity entity)
+    public void onEntityCollision(World world, @NotNull BlockPos pos, @NotNull IBlockState state, @NotNull Entity entity)
     {
         if (!world.isRemote)
         {
@@ -93,7 +100,7 @@ public class LGBlockClayUrn extends BlockContainer
     }
 
     @Override
-    public void onLanded(World world, Entity entity)
+    public void onLanded(@NotNull World world, @NotNull Entity entity)
     {
         super.onLanded(world, entity);
         if (!world.isRemote)
@@ -102,20 +109,22 @@ public class LGBlockClayUrn extends BlockContainer
         }
     }
 
+    @SuppressWarnings("deprecation")
     @Override
-    public List<ItemStack> getDrops(IBlockAccess world, BlockPos pos, IBlockState state, int fortune)
+    public @NotNull List<ItemStack> getDrops(@NotNull IBlockAccess world, @NotNull BlockPos pos, @NotNull IBlockState state, int fortune)
     {
         return new ArrayList<>();
     }
 
+    @SuppressWarnings("deprecation")
     @Override
-    public EnumBlockRenderType getRenderType(IBlockState state)
+    public @NotNull EnumBlockRenderType getRenderType(@NotNull IBlockState state)
     {
         return EnumBlockRenderType.MODEL;
     }
 
     @Override
-    public void breakBlock(World world, BlockPos pos, IBlockState state)
+    public void breakBlock(World world, @NotNull BlockPos pos, @NotNull IBlockState state)
     {
         LGTileEntityClayUrn urn = (LGTileEntityClayUrn) world.getTileEntity(pos);
         if (urn != null && urn.getContents() != null && !world.isRemote)
@@ -128,7 +137,7 @@ public class LGBlockClayUrn extends BlockContainer
     }
 
     @Override
-    public TileEntity createNewTileEntity(World world, int meta)
+    public TileEntity createNewTileEntity(@NotNull World world, int meta)
     {
         return new LGTileEntityClayUrn();
     }
@@ -164,5 +173,12 @@ public class LGBlockClayUrn extends BlockContainer
                 }
             }
         }
+    }
+
+    @SuppressWarnings("deprecation")
+    @Override
+    public @NotNull BlockFaceShape getBlockFaceShape(@NotNull IBlockAccess world, @NotNull IBlockState state, @NotNull BlockPos pos, @NotNull EnumFacing face)
+    {
+        return BlockFaceShape.UNDEFINED;
     }
 }

@@ -3,6 +3,10 @@
 ### Added
 - Added spell system [WIP].
 ---
+## 1.2.4
+### Fixed
+- Fixed bomb flowers, clay urns, and sword pedestals connecting to fences and walls.
+---
 ## 1.2.3
 ### Added
 - Added config option to make recovery hearts only heal when the player isn't at full health.

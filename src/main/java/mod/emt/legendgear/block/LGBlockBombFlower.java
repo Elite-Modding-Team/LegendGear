@@ -6,6 +6,7 @@ import javax.annotation.Nullable;
 import net.minecraft.block.*;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.properties.PropertyEnum;
+import net.minecraft.block.state.BlockFaceShape;
 import net.minecraft.block.state.BlockStateContainer;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.resources.I18n;
@@ -16,6 +17,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemShears;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.BlockRenderLayer;
+import net.minecraft.util.EnumFacing;
 import net.minecraft.util.IStringSerializable;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
@@ -31,8 +33,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import mod.emt.legendgear.entity.LGEntityBomb;
+import org.jetbrains.annotations.NotNull;
 
-@SuppressWarnings("deprecation")
 public class LGBlockBombFlower extends Block implements IShearable
 {
     public static final PropertyEnum<EnumType> TYPE = PropertyEnum.create("type", EnumType.class);
@@ -47,8 +49,9 @@ public class LGBlockBombFlower extends Block implements IShearable
         this.setSoundType(SoundType.PLANT);
     }
 
+    @SuppressWarnings("deprecation")
     @Override
-    public IBlockState getStateFromMeta(int meta)
+    public @NotNull IBlockState getStateFromMeta(int meta)
     {
         return getDefaultState().withProperty(TYPE, EnumType.byMetadata(meta));
     }
@@ -59,86 +62,92 @@ public class LGBlockBombFlower extends Block implements IShearable
         return state.getValue(TYPE).getMeta();
     }
 
+    @SuppressWarnings("deprecation")
     @Override
-    public boolean isFullCube(IBlockState state)
+    public boolean isFullCube(@NotNull IBlockState state)
     {
         return false;
     }
 
+    @SuppressWarnings("deprecation")
     @Override
-    public float getBlockHardness(IBlockState blockState, World world, BlockPos pos)
+    public float getBlockHardness(IBlockState blockState, @NotNull World world, @NotNull BlockPos pos)
     {
         if (blockState.getValue(TYPE) == EnumType.CUT) return 1.0F;
         return 0.0F;
     }
 
+    @SuppressWarnings("deprecation")
     @Override
-    public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess source, BlockPos pos)
+    public @NotNull AxisAlignedBB getBoundingBox(IBlockState state, @NotNull IBlockAccess source, @NotNull BlockPos pos)
     {
         return state.getValue(TYPE) == EnumType.CUT ? BOMB_FLOWER_CUT_AABB : BOMB_FLOWER_NORMAL_AABB;
     }
 
+    @SuppressWarnings("deprecation")
     @Override
     @Nullable
-    public AxisAlignedBB getCollisionBoundingBox(IBlockState blockState, IBlockAccess world, BlockPos pos)
+    public AxisAlignedBB getCollisionBoundingBox(@NotNull IBlockState blockState, @NotNull IBlockAccess world, @NotNull BlockPos pos)
     {
         return NULL_AABB;
     }
 
+    @SuppressWarnings("deprecation")
     @Override
-    public boolean isOpaqueCube(IBlockState state)
+    public boolean isOpaqueCube(@NotNull IBlockState state)
     {
         return false;
     }
 
     @Override
-    public void updateTick(World world, BlockPos pos, IBlockState state, Random rand)
+    public void updateTick(@NotNull World world, @NotNull BlockPos pos, @NotNull IBlockState state, Random rand)
     {
         checkFlowerChange(world, pos);
         if (rand.nextInt(5) == 0 && state.getValue(TYPE) == EnumType.CUT)
             world.setBlockState(pos, state.withProperty(TYPE, EnumType.NORMAL), 2);
     }
 
+    @SuppressWarnings("deprecation")
     @Override
-    public void neighborChanged(IBlockState state, World world, BlockPos pos, Block block, BlockPos fromPos)
+    public void neighborChanged(@NotNull IBlockState state, @NotNull World world, @NotNull BlockPos pos, @NotNull Block block, @NotNull BlockPos fromPos)
     {
         super.neighborChanged(state, world, pos, block, fromPos);
         checkFlowerChange(world, pos);
     }
 
     @Override
-    public Item getItemDropped(IBlockState state, Random rand, int fortune)
+    public @NotNull Item getItemDropped(@NotNull IBlockState state, @NotNull Random rand, int fortune)
     {
         return null;
     }
 
     @Override
     @SideOnly(Side.CLIENT)
-    public BlockRenderLayer getRenderLayer()
+    public @NotNull BlockRenderLayer getRenderLayer()
     {
         return BlockRenderLayer.CUTOUT;
     }
 
     @Override
-    public boolean canPlaceBlockAt(World world, BlockPos pos)
+    public boolean canPlaceBlockAt(@NotNull World world, @NotNull BlockPos pos)
     {
         return super.canPlaceBlockAt(world, pos) && canBlockStay(world, pos);
     }
 
     @Override
-    public BlockStateContainer createBlockState()
+    public @NotNull BlockStateContainer createBlockState()
     {
         return new BlockStateContainer(this, TYPE);
     }
 
     @Override
-    public void addInformation(ItemStack stack, @Nullable World world, List<String> tooltip, ITooltipFlag flags)
+    public void addInformation(@NotNull ItemStack stack, @Nullable World world, List<String> tooltip, @NotNull ITooltipFlag flags)
     {
         tooltip.add(TextFormatting.GRAY + I18n.format("tooltip.legendgear.bomb_flower"));
     }
 
     @Override
-    public boolean removedByPlayer(IBlockState state, World world, BlockPos pos, EntityPlayer player, boolean willHarvest)
+    public boolean removedByPlayer(IBlockState state, @NotNull World world, @NotNull BlockPos pos, @NotNull EntityPlayer player, boolean willHarvest)
     {
         if (state.getValue(TYPE) == EnumType.NORMAL)
         {
@@ -150,7 +159,7 @@ public class LGBlockBombFlower extends Block implements IShearable
     }
 
     @Override
-    public void onBlockExploded(World world, BlockPos pos, Explosion explosion)
+    public void onBlockExploded(World world, @NotNull BlockPos pos, @NotNull Explosion explosion)
     {
         if (world.getBlockState(pos).getValue(TYPE) == EnumType.NORMAL)
         {
@@ -186,7 +195,7 @@ public class LGBlockBombFlower extends Block implements IShearable
     }
 
     @Override
-    public List<ItemStack> onSheared(@Nonnull ItemStack item, IBlockAccess world, BlockPos pos, int fortune)
+    public @NotNull List<ItemStack> onSheared(@Nonnull ItemStack item, IBlockAccess world, BlockPos pos, int fortune)
     {
         ArrayList<ItemStack> stacks = new ArrayList<>();
         stacks.add(new ItemStack(this));
@@ -200,6 +209,13 @@ public class LGBlockBombFlower extends Block implements IShearable
             if (world.getBlockState(pos).getValue(TYPE) == EnumType.NORMAL) spawnBomb(world, pos);
             world.setBlockToAir(pos);
         }
+    }
+
+    @SuppressWarnings("deprecation")
+    @Override
+    public @NotNull BlockFaceShape getBlockFaceShape(@NotNull IBlockAccess world, @NotNull IBlockState state, @NotNull BlockPos pos, @NotNull EnumFacing face)
+    {
+        return BlockFaceShape.UNDEFINED;
     }
 
     public void spawnBomb(World world, BlockPos pos)
@@ -252,7 +268,7 @@ public class LGBlockBombFlower extends Block implements IShearable
             return this.name;
         }
 
-        public String getName()
+        public @NotNull String getName()
         {
             return this.name;
         }
