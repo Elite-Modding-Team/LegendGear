@@ -52,14 +52,12 @@ public class LGItemWhirlwindBoots extends ItemArmor
         if (player.isSprinting())
         {
             player.moveRelative(0.0F, 0.0F, 0.3F, 0.15F);
-            final int blockY = (int) Math.floor(player.posY - 0.0625D - player.getYOffset());
             final int dashTicks = player.getEntityData().getInteger("dashTicks");
 
-            if (!player.onGround && player.isInWater() && player.motionY <= 0.0D && player.motionY >= -0.2D)
+            if (!player.onGround && world.getBlockState(player.getPosition().down()).getMaterial().isLiquid() && player.motionY <= 0.0D && player.motionY >= -0.2D)
             {
                 player.motionY = 0.0D;
                 player.onGround = true;
-                player.posY = blockY + player.getYOffset() + 1.03D;
                 player.fallDistance = 0.0F;
             }
 
