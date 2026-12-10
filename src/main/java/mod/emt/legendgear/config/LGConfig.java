@@ -125,9 +125,13 @@ public class LGConfig
         @Config.Comment("Enables additional loot tables for slain mobs (emerald shards, emerald pieces, and hearts)")
         public boolean specialDrops = true;
 
+        @Config.Name("Starfall Dimensions")
+        @Config.Comment({"The numeric IDs of the dimensions that falling stars should spawn in", "Open sky is a hard requirement"})
+        public Integer[] starfallDimensions = new Integer[]{0};
+
         @Config.Name("Starfall Rarity")
         @Config.Comment("Spawn chance for falling stars per second for each player under the open night sky")
-        @Config.RangeDouble(min = 0)
+        @Config.RangeDouble(min = 0, max = 1)
         public double starfallRarity = 0.001D;
 
         @Config.Name("Sugar Cubes")
