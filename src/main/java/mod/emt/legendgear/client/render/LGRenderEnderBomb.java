@@ -2,6 +2,7 @@ package mod.emt.legendgear.client.render;
 
 import javax.annotation.Nullable;
 
+import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
 import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.GlStateManager;
@@ -23,16 +24,10 @@ public class LGRenderEnderBomb extends Render<LGEntityEnderBomb>
 {
     private static int getAlpha(LGEntityEnderBomb entity, float partialTicks)
     {
-        float continuousTime = entity.lifespan_timer + partialTicks;
+        float continuousTime = entity.lifespan_timer - 1 + partialTicks;
         float pulse = (float) Math.sin(continuousTime * 0.4F) * 0.15F + 0.85F;
-        float ticksRemaining = (float) entity.EXPAND_TIME - continuousTime;
-        float fade = 1.0F;
-
-        if (ticksRemaining < 3.5F)
-        {
-            fade = Math.max(0.0F, ticksRemaining / 3.5F);
-        }
-
+        float ticksRemaining = entity.EXPAND_TIME + entity.COLLAPSE_TIME - continuousTime;
+        float fade = MathHelper.clamp(ticksRemaining / 2.0F, 0.0F, 1.0F);
         return (int) (255 * pulse * fade);
     }
 
@@ -46,8 +41,7 @@ public class LGRenderEnderBomb extends Render<LGEntityEnderBomb>
     @Override
     public void doRender(LGEntityEnderBomb entity, double x, double y, double z, float entityYaw, float partialTicks)
     {
-        // Stop rendering as soon as the timer is out
-        if (entity.lifespan_timer >= entity.EXPAND_TIME || entity.isDead)
+        if (entity.isDead)
         {
             return;
         }
@@ -85,26 +79,26 @@ public class LGRenderEnderBomb extends Render<LGEntityEnderBomb>
 
     private void drawRingVertices(LGEntityEnderBomb entity, BufferBuilder buffer, float partialTicks, int r, int g, int b)
     {
-        // Fade out effect. In 1.5.2, there is a closing animation but this was unable to be ported
         int alpha = getAlpha(entity, partialTicks);
+        double radius = getRenderRadius(entity, partialTicks);
 
-        // Return as soon as radius or alpha is at 0
-        if (entity.radius <= 0 || alpha <= 0) return;
+        if (radius <= 0 || alpha <= 0) return;
 
         buffer.begin(GL11.GL_LINE_STRIP, DefaultVertexFormats.POSITION_COLOR);
 
         int segments = 12;
-        double fuzz = 0.05D * entity.radius;
+        double fuzz = 0.05D * radius;
         double firstX = 0;
         double firstY = 0;
         double firstZ = 0;
 
         for (int i = 0; i < segments; i++)
         {
-            double th = 2.0D * Math.PI * i / segments + entity.radius;
-            double x = Math.cos(th) * entity.radius + (rand.nextGaussian() * fuzz);
-            double y = 0.0D + (rand.nextGaussian() * fuzz);
-            double z = Math.sin(th) * entity.radius + (rand.nextGaussian() * fuzz);
+            double th = 2.0D * Math.PI * i / segments + radius;
+            double x = Math.cos(th) * radius;
+            double y = 0.0D;
+            double z = Math.sin(th) * radius;
+
             x += rand.nextGaussian() * fuzz;
             y += rand.nextGaussian() * fuzz;
             z += rand.nextGaussian() * fuzz;
@@ -121,6 +115,11 @@ public class LGRenderEnderBomb extends Render<LGEntityEnderBomb>
 
         buffer.pos(firstX, firstY + 0.5D, firstZ).color(r, g, b, alpha).endVertex();
         Tessellator.getInstance().draw();
+    }
+
+    private static double getRenderRadius(LGEntityEnderBomb entity, float partialTicks)
+    {
+        return Math.max(0.0D, entity.prevRadius + (entity.radius - entity.prevRadius) * partialTicks);
     }
 
     public static class Factory implements IRenderFactory<LGEntityEnderBomb>

@@ -7,6 +7,14 @@ import net.minecraftforge.fml.relauncher.FMLLaunchHandler;
 
 public class LGParticleHandler
 {
+    public static void spawnEndFX(World world, double xCoord, double yCoord, double zCoord, double xSpeed, double ySpeed, double zSpeed)
+    {
+        if (FMLLaunchHandler.side().isClient())
+        {
+            Minecraft.getMinecraft().effectRenderer.addEffect(new LGParticleEndFX(world, xCoord, yCoord, zCoord, xSpeed, ySpeed, zSpeed));
+        }
+    }
+
     public static void spawnFireSwirlFX(World world, double xCoord, double yCoord, double zCoord, double xSpeed, double ySpeed, double zSpeed, float scale)
     {
         if (FMLLaunchHandler.side().isClient())

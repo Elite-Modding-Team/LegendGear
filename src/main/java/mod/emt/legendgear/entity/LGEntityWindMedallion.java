@@ -5,14 +5,12 @@ import mod.emt.legendgear.init.LGSoundEvents;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.projectile.EntityThrowable;
-import net.minecraft.init.SoundEvents;
 import net.minecraft.item.Item;
 import net.minecraft.util.EnumParticleTypes;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.common.registry.IEntityAdditionalSpawnData;
-import net.minecraftforge.fml.relauncher.FMLLaunchHandler;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
@@ -71,17 +69,14 @@ public class LGEntityWindMedallion extends EntityThrowable implements IEntityAdd
     @Override
     public void writeSpawnData(ByteBuf data)
     {
-        data.writeInt(thrower != null ? thrower.getEntityId() : -1);
+        EntityLivingBase shooter = getThrower();
+        data.writeInt(shooter != null ? shooter.getEntityId() : -1);
     }
 
     @Override
     public void readSpawnData(ByteBuf data)
     {
-        final Entity shooter = world.getEntityByID(data.readInt());
-
-        if (shooter instanceof EntityLivingBase)
-        {
-            this.thrower = (EntityLivingBase) thrower;
-        }
+        Entity shooter = world.getEntityByID(data.readInt());
+        this.thrower = shooter instanceof EntityLivingBase ? (EntityLivingBase) shooter : null;
     }
 }

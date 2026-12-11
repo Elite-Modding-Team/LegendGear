@@ -11,6 +11,7 @@
 - Mobs carried by the Titan Band will no longer damage the carrier.
 - Improved rainbow transition and added a fade out effect to the Spotting Scope's ping entity.
 - Magic Boomerangs can now pick up multiple items at a time, the Training Boomerang will still retain the old behavior.
+- Improved Ender Medallion's visuals.
 ### Fixed
 - Fixed bomb flowers, clay urns, and sword pedestals connecting to fences and walls.
 - Fixed Whirlwind Boots sprinting speed being slower and inconsistent compared to the original LegendGear.

@@ -16,7 +16,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.common.registry.IEntityAdditionalSpawnData;
-import net.minecraftforge.fml.relauncher.FMLLaunchHandler;
 
 import java.util.List;
 import mod.emt.legendgear.client.particle.LGParticleHandler;
@@ -27,9 +26,10 @@ public class LGEntityEnderBomb extends Entity implements IEntityAdditionalSpawnD
     public int lifespan_timer;
     public int EXPAND_TIME = 110;
     public int COLLAPSE_TIME = 10;
-    public static Entity thrower;
+    public Entity thrower;
     public double radius;
     public boolean portal;
+    public double prevRadius;
     public double xCoord;
     public double yCoord;
     public double zCoord;
@@ -112,6 +112,7 @@ public class LGEntityEnderBomb extends Entity implements IEntityAdditionalSpawnD
     public void onUpdate()
     {
         super.onUpdate();
+        prevRadius = radius;
         spawnParticles();
         if (lifespan_timer < EXPAND_TIME)
         {
@@ -121,9 +122,9 @@ public class LGEntityEnderBomb extends Entity implements IEntityAdditionalSpawnD
             }
             radius = lifespan_timer * 1.0D / EXPAND_TIME * LGConfig.GENERAL_SETTINGS.enderMedallionRadius;
         }
-        else
+        else if (lifespan_timer <= EXPAND_TIME + COLLAPSE_TIME)
         {
-            radius = LGConfig.GENERAL_SETTINGS.enderMedallionRadius * (COLLAPSE_TIME - lifespan_timer - EXPAND_TIME) * 1.0D / COLLAPSE_TIME;
+            radius = LGConfig.GENERAL_SETTINGS.enderMedallionRadius * (COLLAPSE_TIME - (lifespan_timer - EXPAND_TIME)) / (double) COLLAPSE_TIME;
             List<EntityLiving> entities = world.getEntitiesWithinAABB(EntityLiving.class, getEntityBoundingBox().grow(LGConfig.GENERAL_SETTINGS.enderMedallionRadius));
             for (EntityLiving entity : entities)
             {
@@ -139,6 +140,10 @@ public class LGEntityEnderBomb extends Entity implements IEntityAdditionalSpawnD
                     teleportEntityTo(entity, randX, randY, randZ);
                 }
             }
+        }
+        else
+        {
+            radius = 0.0D;
         }
         if (lifespan_timer > EXPAND_TIME + COLLAPSE_TIME)
         {
@@ -175,14 +180,14 @@ public class LGEntityEnderBomb extends Entity implements IEntityAdditionalSpawnD
             {
                 LGParticleHandler.spawnMagicScrambleFX(world, xCoord, yCoord, zCoord, xSpeed, ySpeed, zSpeed, 1.0F);
             }
-            if (lifespan_timer < (EXPAND_TIME - 35))
+            if (lifespan_timer < EXPAND_TIME + COLLAPSE_TIME && radius > 0.0D)
             {
                 for (int i = 0; i < 15; i++)
                 {
-                    double theta = i * Math.PI * radius;
+                    double theta = 2.0D * Math.PI * i / 15.0D + radius;
                     double ox = Math.cos(theta) * radius;
                     double oz = Math.sin(theta) * radius;
-                    world.spawnParticle(EnumParticleTypes.PORTAL, posX + ox, posY, posZ + oz, 0.0D, 0.05D, 0.0D);
+                    LGParticleHandler.spawnEndFX(world, posX + ox, posY, posZ + oz, 0.0D, 0.05D, 0.0D);
                 }
             }
         }
@@ -197,11 +202,7 @@ public class LGEntityEnderBomb extends Entity implements IEntityAdditionalSpawnD
     @Override
     public void readSpawnData(ByteBuf data)
     {
-        final Entity shooter = world.getEntityByID(data.readInt());
-
-        if (shooter instanceof EntityLivingBase)
-        {
-            this.thrower = (EntityLivingBase) thrower;
-        }
+        Entity shooter = world.getEntityByID(data.readInt());
+        this.thrower = shooter instanceof EntityLivingBase ? shooter : null;
     }
 }

@@ -11,7 +11,6 @@ import net.minecraft.util.EnumParticleTypes;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.common.registry.IEntityAdditionalSpawnData;
-import net.minecraftforge.fml.relauncher.FMLLaunchHandler;
 
 import java.util.List;
 import mod.emt.legendgear.client.particle.LGParticleHandler;
@@ -23,7 +22,7 @@ public class LGEntityFireBlast extends Entity implements IEntityAdditionalSpawnD
     public static int MAX_LIFESPAN = 70;
     public static int DETONATION_TIME = 60;
     public static double DETONATION_RADIUS = 8.0D;
-    public static Entity thrower;
+    public Entity thrower;
     public float damage_per_hit = (float) LGConfig.GENERAL_SETTINGS.fireMedallionDamage;
     public boolean noFF;
     public int lifetime;
@@ -155,11 +154,7 @@ public class LGEntityFireBlast extends Entity implements IEntityAdditionalSpawnD
     @Override
     public void readSpawnData(ByteBuf data)
     {
-        final Entity shooter = world.getEntityByID(data.readInt());
-
-        if (shooter instanceof EntityLivingBase)
-        {
-            this.thrower = (EntityLivingBase) thrower;
-        }
+        Entity shooter = world.getEntityByID(data.readInt());
+        this.thrower = shooter instanceof EntityLivingBase ? shooter : null;
     }
 }
