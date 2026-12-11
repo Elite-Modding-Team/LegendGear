@@ -20,6 +20,7 @@ import java.util.List;
 import mod.emt.legendgear.LegendGear;
 import mod.emt.legendgear.init.LGSoundEvents;
 import mod.emt.legendgear.util.TooltipHelper;
+import org.jetbrains.annotations.NotNull;
 
 // TODO: Instead of durability and being able to break, it will recharge with extra wind medallions
 public class LGItemWhirlwindBoots extends ItemArmor
@@ -39,13 +40,13 @@ public class LGItemWhirlwindBoots extends ItemArmor
     }
 
     @Override
-    public void addInformation(ItemStack stack, @Nullable World world, List<String> tooltip, ITooltipFlag flags)
+    public void addInformation(@NotNull ItemStack stack, @Nullable World world, @NotNull List<String> tooltip, @NotNull ITooltipFlag flags)
     {
         TooltipHelper.addWrappedTooltip(tooltip, TextFormatting.GRAY, I18n.format("tooltip.legendgear.whirlwind_boots"));
     }
 
     @Override
-    public void onArmorTick(World world, EntityPlayer player, ItemStack stack)
+    public void onArmorTick(@NotNull World world, @NotNull EntityPlayer player, @NotNull ItemStack stack)
     {
         super.onArmorTick(world, player, stack);
 
@@ -54,14 +55,7 @@ public class LGItemWhirlwindBoots extends ItemArmor
             player.moveRelative(0.0F, 0.0F, 0.3F, 0.15F);
             final int dashTicks = player.getEntityData().getInteger("dashTicks");
 
-            if (!player.onGround && world.getBlockState(player.getPosition().down()).getMaterial().isLiquid() && player.motionY <= 0.0D && player.motionY >= -0.2D)
-            {
-                player.motionY = 0.0D;
-                player.onGround = true;
-                player.fallDistance = 0.0F;
-            }
-
-            if (world.rand.nextInt(99) == 0)
+            if (!world.isRemote && world.rand.nextInt(99) == 0)
             {
                 stack.damageItem(1, player);
             }
@@ -86,14 +80,15 @@ public class LGItemWhirlwindBoots extends ItemArmor
         }
     }
 
+    @SuppressWarnings("deprecation")
     @Override
-    public EnumRarity getRarity(ItemStack stack)
+    public @NotNull EnumRarity getRarity(@NotNull ItemStack stack)
     {
         return EnumRarity.RARE;
     }
 
     @Override
-    public String getArmorTexture(ItemStack stack, Entity entity, EntityEquipmentSlot slot, String type)
+    public String getArmorTexture(@NotNull ItemStack stack, @NotNull Entity entity, @NotNull EntityEquipmentSlot slot, @NotNull String type)
     {
         return TEXTURE;
     }

@@ -4,6 +4,8 @@
 - Added spell system [WIP].
 ---
 ## 1.2.4
+### Changed
+- Improved sprinting with the Whirlwind Boots on liquids, you will no longer randomly burn when sprinting on lava.
 ### Fixed
 - Fixed bomb flowers, clay urns, and sword pedestals connecting to fences and walls.
 ---
