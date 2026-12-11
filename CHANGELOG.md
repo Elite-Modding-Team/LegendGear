@@ -10,6 +10,7 @@
 - Fixed bomb flowers, clay urns, and sword pedestals connecting to fences and walls.
 - Fixed Whirlwind Boots sprinting speed being slower and inconsistent compared to the original LegendGear.
 - Fixed choppy boomerang animation.
+- Fixed mobs carried by the Titan Band being directly on top of the player's head rather than floating.
 ---
 ## 1.2.3
 ### Added

@@ -4,9 +4,11 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.util.DamageSource;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
+import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -82,6 +84,24 @@ public class LGTitanBandEvent
                 world.playSound(null, player.getPosition(), LGSoundEvents.ITEM_TITAN_BAND_THROW.getSoundEvent(), SoundCategory.PLAYERS, 0.3F, 1.0F);
                 player.getEntityData().setBoolean("TitanLift", false);
             }
+        }
+    }
+
+    @SubscribeEvent
+    public static void titanBandProtect(LivingAttackEvent event)
+    {
+        if (!(event.getEntityLiving() instanceof EntityPlayer))
+        {
+            return;
+        }
+
+        EntityPlayer player = (EntityPlayer) event.getEntityLiving();
+        DamageSource source = event.getSource();
+        Entity attacker = source.getTrueSource();
+
+        if (player.getEntityData().getBoolean("TitanLift") && attacker instanceof EntityLiving && attacker.getRidingEntity() == player && source.getImmediateSource() == attacker && BaublesApi.isBaubleEquipped(player, LGItems.TITAN_BAND) >= 0)
+        {
+            event.setCanceled(true);
         }
     }
 }

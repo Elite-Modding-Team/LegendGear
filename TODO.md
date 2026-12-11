@@ -1,7 +1,6 @@
 Known Issues:
 - Hookshot can be janky, there's a chance it will not fire a projectile at all or spam the firing sound.
 - Particles have wrong positions in several parts of the mod
-- Mobs held by the Titan Band will be on top of the player
 
 Left to Port:
 
