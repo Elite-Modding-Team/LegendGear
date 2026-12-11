@@ -14,7 +14,6 @@ import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
 import net.minecraftforge.fml.common.registry.IEntityAdditionalSpawnData;
-import net.minecraftforge.fml.relauncher.FMLLaunchHandler;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
@@ -74,6 +73,7 @@ public class LGEntityFallingStar extends Entity implements IEntityAdditionalSpaw
     @Override
     public void onUpdate()
     {
+        super.onUpdate();
         this.motionY = -2.0D;
         this.move(MoverType.SELF, this.motionX, this.motionY, this.motionZ);
 
@@ -96,7 +96,10 @@ public class LGEntityFallingStar extends Entity implements IEntityAdditionalSpaw
 
         if (this.world.isRemote)
         {
-            LGParticleHandler.spawnSparkleFX(world, posX - motionX, posY - motionY, posZ - motionZ, rand.nextGaussian() * 0.2D, rand.nextGaussian() * 0.2D, rand.nextGaussian() * 0.2D, 4.0F * dwindleTimer / LGConfig.GENERAL_SETTINGS.fallenStarLifetime);
+            double x = impact ? posX : prevPosX;
+            double y = impact ? posY : prevPosY;
+            double z = impact ? posZ : prevPosZ;
+            LGParticleHandler.spawnSparkleFX(world, x, y - 0.5D, z, rand.nextGaussian() * 0.2D, rand.nextGaussian() * 0.2D, rand.nextGaussian() * 0.2D, 4.0F * dwindleTimer / LGConfig.GENERAL_SETTINGS.fallenStarLifetime);
         }
         else if (this.impact && this.dwindleTimer % 25 == 0)
         {
@@ -108,8 +111,6 @@ public class LGEntityFallingStar extends Entity implements IEntityAdditionalSpaw
             this.world.playSound(null, this.getPosition(), LGSoundEvents.ENTITY_FALLING_STAR_DESPAWN.getSoundEvent(), SoundCategory.AMBIENT, 2.0f, 1.0f);
             handleStarDeath();
         }
-
-        super.onUpdate();
     }
 
     @SideOnly(Side.CLIENT)
@@ -128,7 +129,7 @@ public class LGEntityFallingStar extends Entity implements IEntityAdditionalSpaw
     @Override
     public void onCollideWithPlayer(EntityPlayer player)
     {
-        if (!this.world.isRemote && player.inventory.addItemStackToInventory(new ItemStack(LGItems.STAR_PIECE, 1)))
+        if (!this.world.isRemote && !this.isDead && player.inventory.addItemStackToInventory(new ItemStack(LGItems.STAR_PIECE, 1)))
         {
             this.playSound(SoundEvents.ENTITY_ITEM_PICKUP, 0.2F, ((this.rand.nextFloat() - this.rand.nextFloat()) * 0.7F + 1.0F) * 2.0F);
             this.world.playSound(null, this.getPosition(), LGSoundEvents.ENTITY_FALLING_STAR_CAUGHT.getSoundEvent(), SoundCategory.PLAYERS, 2.0f, 1.0f);

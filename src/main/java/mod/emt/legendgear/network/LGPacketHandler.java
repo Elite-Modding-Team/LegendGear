@@ -16,6 +16,7 @@ public class LGPacketHandler
         INSTANCE.registerMessage(PacketEnderBeamHandler.class, PacketEnderBeam.class, id++, Side.CLIENT);
         INSTANCE.registerMessage(PacketEnderTeleportHandler.class, PacketEnderTeleport.class, id++, Side.CLIENT);
         INSTANCE.registerMessage(PacketAugmentStateHandler.class, PacketAugmentState.class, id++, Side.CLIENT);
+        INSTANCE.registerMessage(LGPacketPhoenixActivationHandler.class, LGPacketPhoenixActivation.class, id++, Side.CLIENT);
     }
 
     static {

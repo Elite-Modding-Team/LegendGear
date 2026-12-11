@@ -13,6 +13,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import java.util.Random;
 import mod.emt.legendgear.client.particle.LGParticleHandler;
 import mod.emt.legendgear.entity.LGEntityGrindRail;
+import org.jetbrains.annotations.NotNull;
 
 public class LGBlockStarbeamTorch extends BlockTorch
 {
@@ -23,13 +24,13 @@ public class LGBlockStarbeamTorch extends BlockTorch
     }
 
     @Override
-    public boolean canPlaceBlockOnSide(World world, BlockPos pos, EnumFacing side)
+    public boolean canPlaceBlockOnSide(@NotNull World world, @NotNull BlockPos pos, @NotNull EnumFacing side)
     {
         return side == EnumFacing.UP && world.getBlockState(pos.down()).isSideSolid(world, pos.down(), EnumFacing.UP);
     }
 
     @Override
-    public void onEntityCollision(World world, BlockPos pos, IBlockState state, Entity entity)
+    public void onEntityCollision(@NotNull World world, @NotNull BlockPos pos, @NotNull IBlockState state, @NotNull Entity entity)
     {
         if (entity instanceof EntityPlayer)
         {
@@ -50,41 +51,23 @@ public class LGBlockStarbeamTorch extends BlockTorch
 
     @Override
     @SideOnly(Side.CLIENT)
-    public void randomDisplayTick(IBlockState state, World world, BlockPos pos, Random rand)
+    public void randomDisplayTick(IBlockState state, @NotNull World world, BlockPos pos, @NotNull Random rand)
     {
-        int facing = state.getValue(FACING).getIndex();
-
+        EnumFacing facing = state.getValue(FACING);
         double posX = pos.getX() + 0.5D;
-        double posY = pos.getY() + 0.7D;
+        double posY = pos.getY() + 0.7D - 0.5D;
         double posZ = pos.getZ() + 0.5D;
 
-        double var13 = 0.22D;
-        double var15 = 0.27D;
+        if (facing != EnumFacing.UP)
+        {
+            posX -= facing.getXOffset() * 0.27D;
+            posY += 0.22D;
+            posZ -= facing.getZOffset() * 0.27D;
+        }
 
         double ox = rand.nextGaussian() * 0.08D;
         double oy = rand.nextGaussian() * 0.08D - 0.04D;
         double oz = rand.nextGaussian() * 0.08D;
-
-        // TODO: Fix particle positions
-        if (facing == 4)
-        { // West
-            LGParticleHandler.spawnSparkleFX(world, posX - var15 + ox, posY + var13 + oy, posZ + oz, 0.0D, 0.0D, 0.0D, 0.5F);
-        }
-        else if (facing == 5)
-        { // East
-            LGParticleHandler.spawnSparkleFX(world, posX + var15 + ox, posY + var13 + oy, posZ + oz, 0.0D, 0.0D, 0.0D, 0.5F);
-        }
-        else if (facing == 2)
-        { // North
-            LGParticleHandler.spawnSparkleFX(world, posX + ox, posY + var13 + oy, posZ - var15 + oz, 0.0D, 0.0D, 0.0D, 0.5F);
-        }
-        else if (facing == 3)
-        { // South
-            LGParticleHandler.spawnSparkleFX(world, posX + ox, posY + var13 + oy, posZ + var15 + oz, 0.0D, 0.0D, 0.0D, 0.5F);
-        }
-        else
-        {
-            LGParticleHandler.spawnSparkleFX(world, posX + ox, posY + oy, posZ + oz, 0.0D, 0.0D, 0.0D, 0.5F);
-        }
+        LGParticleHandler.spawnSparkleFX(world, posX + ox, posY + oy, posZ + oz, 0.0D, 0.0D, 0.0D, 0.5F);
     }
 }

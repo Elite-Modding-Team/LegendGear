@@ -14,6 +14,7 @@ import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.common.registry.IEntityAdditionalSpawnData;
+import org.jetbrains.annotations.NotNull;
 
 public class LGEntityVolatileArrow extends EntityArrow implements IEntityAdditionalSpawnData
 {
@@ -36,11 +37,19 @@ public class LGEntityVolatileArrow extends EntityArrow implements IEntityAdditio
     public void onUpdate()
     {
         super.onUpdate();
-        if (ticksExisted > 140)
+
+        if (!isDead && ticksExisted > 140)
         {
+            if (world.isRemote)
+            {
+                world.spawnParticle(EnumParticleTypes.CLOUD, posX, posY, posZ, 0.0D, 0.1D, 0.0D);
+            }
+            else
+            {
+                world.playSound(null, getPosition(), SoundEvents.ENTITY_ITEM_PICKUP, SoundCategory.NEUTRAL, 0.1F, 1.0F / (rand.nextFloat() * 0.4F + 1.2F) + 0.5F);
+            }
+
             setDead();
-            world.playSound(null, getPosition(), SoundEvents.ENTITY_ITEM_PICKUP, SoundCategory.NEUTRAL, 0.1F, 1.0F / (rand.nextFloat() * 0.4F + 1.2F) + 0.5F);
-            world.spawnParticle(EnumParticleTypes.CLOUD, posX, posY, posZ, 0.0D, 0.1D, 0.0D);
         }
     }
 
@@ -75,7 +84,7 @@ public class LGEntityVolatileArrow extends EntityArrow implements IEntityAdditio
     }
 
     @Override
-    protected ItemStack getArrowStack()
+    protected @NotNull ItemStack getArrowStack()
     {
         return new ItemStack(Items.ARROW);
     }
@@ -89,11 +98,7 @@ public class LGEntityVolatileArrow extends EntityArrow implements IEntityAdditio
     @Override
     public void readSpawnData(ByteBuf data)
     {
-        final Entity shooter = world.getEntityByID(data.readInt());
-
-        if (shooter instanceof EntityLivingBase)
-        {
-            this.shootingEntity = (EntityLivingBase) shootingEntity;
-        }
+        Entity shooter = world.getEntityByID(data.readInt());
+        this.shootingEntity = shooter instanceof EntityLivingBase ? shooter : null;
     }
 }

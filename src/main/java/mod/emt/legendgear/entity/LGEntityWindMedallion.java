@@ -16,6 +16,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import mod.emt.legendgear.client.particle.LGParticleHandler;
 import mod.emt.legendgear.init.LGItems;
+import org.jetbrains.annotations.NotNull;
 
 public class LGEntityWindMedallion extends EntityThrowable implements IEntityAdditionalSpawnData
 {
@@ -33,14 +34,14 @@ public class LGEntityWindMedallion extends EntityThrowable implements IEntityAdd
     public void onUpdate()
     {
         super.onUpdate();
-        if (world.isRemote)
-            LGParticleHandler.spawnMagicRuneFX(this.world, this.posX + this.rand.nextGaussian() * 0.1D, this.posY + this.rand.nextGaussian() * 0.1D, this.posZ + this.rand.nextGaussian() * 0.1D, this.rand.nextGaussian() * 0.03D, this.rand.nextGaussian() * 0.03D, this.rand.nextGaussian() * 0.03D, 1.0F);
+        if (world.isRemote && !isDead)
+            LGParticleHandler.spawnMagicRuneFX(this.world, this.posX + this.rand.nextGaussian() * 0.1D, this.posY - 0.5D + this.rand.nextGaussian() * 0.1D, this.posZ + this.rand.nextGaussian() * 0.1D, this.rand.nextGaussian() * 0.03D, this.rand.nextGaussian() * 0.03D, this.rand.nextGaussian() * 0.03D, 1.0F);
     }
 
     @Override
-    public void onImpact(RayTraceResult result)
+    public void onImpact(@NotNull RayTraceResult result)
     {
-        if (world.isRemote) return;
+        if (world.isRemote || isDead) return;
         LGEntityArrowStorm entityArrowStorm = new LGEntityArrowStorm(world, posX, posY, posZ, getThrower());
         world.spawnEntity(entityArrowStorm);
         world.playSound(null, getPosition(), LGSoundEvents.ITEM_MEDALLION_SHATTER.getSoundEvent(), SoundCategory.NEUTRAL, 2.0F, 0.7F);
@@ -61,7 +62,7 @@ public class LGEntityWindMedallion extends EntityThrowable implements IEntityAdd
 
             for (int i = 0; i < 15; ++i)
             {
-                LGParticleHandler.spawnMagicRuneFX(this.world, this.posX + this.rand.nextGaussian() * 0.3D, this.posY, this.posZ + this.rand.nextGaussian() * 0.3D, 0.0D, this.rand.nextDouble(), 0.0D, 1.5F);
+                LGParticleHandler.spawnMagicRuneFX(this.world, this.posX + this.rand.nextGaussian() * 0.3D, this.posY - 0.5D, this.posZ + this.rand.nextGaussian() * 0.3D, 0.0D, this.rand.nextDouble(), 0.0D, 1.5F);
             }
         }
     }

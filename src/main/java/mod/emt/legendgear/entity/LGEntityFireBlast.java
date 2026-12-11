@@ -16,12 +16,13 @@ import java.util.List;
 import mod.emt.legendgear.client.particle.LGParticleHandler;
 import mod.emt.legendgear.init.LGSoundEvents;
 import mod.emt.legendgear.util.damagesource.DamageSourceFirestorm;
+import org.jetbrains.annotations.NotNull;
 
 public class LGEntityFireBlast extends Entity implements IEntityAdditionalSpawnData
 {
-    public static int MAX_LIFESPAN = 70;
-    public static int DETONATION_TIME = 60;
-    public static double DETONATION_RADIUS = 8.0D;
+    public static final int MAX_LIFESPAN = 70;
+    public static final int DETONATION_TIME = 60;
+    public static final double DETONATION_RADIUS = 8.0D;
     public Entity thrower;
     public float damage_per_hit = (float) LGConfig.GENERAL_SETTINGS.fireMedallionDamage;
     public boolean noFF;
@@ -60,18 +61,26 @@ public class LGEntityFireBlast extends Entity implements IEntityAdditionalSpawnD
     public void onUpdate()
     {
         super.onUpdate();
-        spawnParticles();
-        if (lifetime == 0)
+
+        if (world.isRemote)
         {
-            world.playSound(null, this.getPosition(), LGSoundEvents.ENTITY_MEDALLION_FIRE_START.getSoundEvent(), SoundCategory.NEUTRAL, 3.0F, 1.0F);
+            spawnParticles();
         }
-        if (lifetime == DETONATION_TIME)
+        else
         {
-            world.playSound(null, this.getPosition(), SoundEvents.ENTITY_GHAST_SHOOT, SoundCategory.NEUTRAL, 3.0F, 0.8F);
-            world.playSound(null, this.getPosition(), SoundEvents.ENTITY_GHAST_SHOOT, SoundCategory.NEUTRAL, 3.0F, 1.0F);
-            world.playSound(null, this.getPosition(), SoundEvents.ENTITY_GHAST_SHOOT, SoundCategory.NEUTRAL, 3.0F, 1.2F);
-            burnThings(DETONATION_RADIUS);
+            if (lifetime == 0)
+            {
+                world.playSound(null, this.getPosition(), LGSoundEvents.ENTITY_MEDALLION_FIRE_START.getSoundEvent(), SoundCategory.NEUTRAL, 3.0F, 1.0F);
+            }
+            if (lifetime == DETONATION_TIME)
+            {
+                world.playSound(null, this.getPosition(), SoundEvents.ENTITY_GHAST_SHOOT, SoundCategory.NEUTRAL, 3.0F, 0.8F);
+                world.playSound(null, this.getPosition(), SoundEvents.ENTITY_GHAST_SHOOT, SoundCategory.NEUTRAL, 3.0F, 1.0F);
+                world.playSound(null, this.getPosition(), SoundEvents.ENTITY_GHAST_SHOOT, SoundCategory.NEUTRAL, 3.0F, 1.2F);
+                burnThings(DETONATION_RADIUS);
+            }
         }
+
         lifetime++;
         if (lifetime >= MAX_LIFESPAN)
         {
@@ -80,12 +89,12 @@ public class LGEntityFireBlast extends Entity implements IEntityAdditionalSpawnD
     }
 
     @Override
-    protected void readEntityFromNBT(NBTTagCompound var1)
+    protected void readEntityFromNBT(@NotNull NBTTagCompound var1)
     {
     }
 
     @Override
-    protected void writeEntityToNBT(NBTTagCompound var1)
+    protected void writeEntityToNBT(@NotNull NBTTagCompound var1)
     {
     }
 
@@ -111,13 +120,6 @@ public class LGEntityFireBlast extends Entity implements IEntityAdditionalSpawnD
     {
         if (world.isRemote)
         {
-            if (lifetime == 0)
-            {
-                for (int i = 0; i < 15; i++)
-                {
-                    world.spawnParticle(EnumParticleTypes.ENCHANTMENT_TABLE, posX + world.rand.nextGaussian() * 0.3D, posY, posZ + world.rand.nextGaussian() * 0.3D, 0.0D, world.rand.nextDouble(), 0.0D);
-                }
-            }
             if (lifetime < LGEntityFireBlast.DETONATION_TIME)
             {
                 double progress = 1.0D * lifetime / LGEntityFireBlast.DETONATION_TIME;
@@ -130,7 +132,7 @@ public class LGEntityFireBlast extends Entity implements IEntityAdditionalSpawnD
                 {
                     double ox = Math.cos(theta) * r;
                     double oz = Math.sin(theta) * r;
-                    LGParticleHandler.spawnFireSwirlFX(world, posX + ox, posY, posZ + oz, 0.0D, 0.05D, 0.0D, 3.0F);
+                    LGParticleHandler.spawnFireSwirlFX(world, posX + ox, posY - 0.5D, posZ + oz, 0.0D, 0.05D, 0.0D, 3.0F);
                     theta += 2.0943951023931953D;
                 }
             }
@@ -138,7 +140,7 @@ public class LGEntityFireBlast extends Entity implements IEntityAdditionalSpawnD
             {
                 for (int i = 0; i < 5; i++)
                 {
-                    LGParticleHandler.spawnFireSwirlFX(world, posX + world.rand.nextGaussian() * LGEntityFireBlast.DETONATION_RADIUS * 0.5D, posY, posZ + world.rand.nextGaussian() * LGEntityFireBlast.DETONATION_RADIUS * 0.5D, 0.0D, 0.5D, 0.0D, 10.0F);
+                    LGParticleHandler.spawnFireSwirlFX(world, posX + world.rand.nextGaussian() * LGEntityFireBlast.DETONATION_RADIUS * 0.5D, posY - 0.5D, posZ + world.rand.nextGaussian() * LGEntityFireBlast.DETONATION_RADIUS * 0.5D, 0.0D, 0.5D, 0.0D, 10.0F);
                     world.spawnParticle(EnumParticleTypes.LAVA, posX + world.rand.nextGaussian() * LGEntityFireBlast.DETONATION_RADIUS * 0.5D, posY, posZ + world.rand.nextGaussian() * LGEntityFireBlast.DETONATION_RADIUS * 0.5D, 0.0D, 0.5D, 0.0D);
                 }
             }

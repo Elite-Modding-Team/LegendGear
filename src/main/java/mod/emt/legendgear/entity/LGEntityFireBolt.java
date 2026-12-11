@@ -17,10 +17,12 @@ import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.common.registry.IEntityAdditionalSpawnData;
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
+import org.jetbrains.annotations.NotNull;
 
 public class LGEntityFireBolt extends EntityThrowable implements IEntityAdditionalSpawnData
 {
-    private int throwerID;
     public double damage_per_hit;
 
     public LGEntityFireBolt(World world)
@@ -31,7 +33,6 @@ public class LGEntityFireBolt extends EntityThrowable implements IEntityAddition
     public LGEntityFireBolt(World world, EntityLivingBase thrower, double damage)
     {
         super(world, thrower);
-        this.throwerID = thrower.getEntityId();
         setLocationAndAngles(thrower.posX, thrower.posY + thrower.getEyeHeight(), thrower.posZ, thrower.rotationYaw, thrower.rotationPitch);
         float speed = 0.4F;
         motionX = -MathHelper.sin(rotationYaw * 0.017453292F) * MathHelper.cos(rotationPitch * 0.017453292F) * speed;
@@ -45,10 +46,11 @@ public class LGEntityFireBolt extends EntityThrowable implements IEntityAddition
     public void onUpdate()
     {
         super.onUpdate();
+        if (isDead) return;
 
         if (world.isRemote)
         {
-            Vec3d forward = getLookVec();
+            Vec3d forward = new Vec3d(motionX, motionY, motionZ);
 
             if (forward.lengthSquared() < 1.0E-4D)
             {
@@ -73,9 +75,9 @@ public class LGEntityFireBolt extends EntityThrowable implements IEntityAddition
 
                 if (!isInWater())
                 {
-                    LGParticleHandler.spawnFireSwirlFX(world, posX + out.x * radiusOuter, posY + out.y * radiusOuter, posZ + out.z * radiusOuter,
+                    LGParticleHandler.spawnFireSwirlFX(world, posX + out.x * radiusOuter, posY - 0.5D + out.y * radiusOuter, posZ + out.z * radiusOuter,
                             out.x * 0.3D, out.y * 0.3D, out.z * 0.3D, 1.5F);
-                    LGParticleHandler.spawnFireSwirlFX(world, posX + out.x * radiusOuter, posY + out.y * radiusOuter, posZ + out.z * radiusOuter,
+                    LGParticleHandler.spawnFireSwirlFX(world, posX + out.x * radiusOuter, posY - 0.5D + out.y * radiusOuter, posZ + out.z * radiusOuter,
                             out.x * 0.2D, out.y * 0.2D, out.z * 0.2D, 1.0F);
                 } else
                 {
@@ -88,29 +90,30 @@ public class LGEntityFireBolt extends EntityThrowable implements IEntityAddition
             }
         }
 
-        for (Entity entity : world.getEntitiesWithinAABBExcludingEntity(this, getEntityBoundingBox().grow(1.0D)))
+        if (!world.isRemote)
         {
-            if (entity.getEntityId() != throwerID && (entity instanceof EntityLivingBase || entity instanceof EntityItem || entity instanceof EntityXPOrb))
-            {
-                if (entity instanceof EntityLivingBase)
-                {
-                    EntityLivingBase living = (EntityLivingBase) entity;
+            EntityLivingBase shooter = getThrower();
 
-                    if (living.getEntityId() != throwerID)
+            for (Entity entity : world.getEntitiesWithinAABBExcludingEntity(this, getEntityBoundingBox().grow(1.0D)))
+            {
+                if (entity != shooter && (entity instanceof EntityLivingBase || entity instanceof EntityItem || entity instanceof EntityXPOrb))
+                {
+                    if (entity instanceof EntityLivingBase)
                     {
+                        EntityLivingBase living = (EntityLivingBase) entity;
+
                         if (!isInWater()) living.setFire(10);
-                        living.attackEntityFrom(DamageSource.causeIndirectMagicDamage(this, getThrower()), (float) damage_per_hit);
+                        living.attackEntityFrom(DamageSource.causeIndirectMagicDamage(this, shooter), (float) damage_per_hit);
                     }
+
+                    entity.velocityChanged = true;
                 }
-                entity.velocityChanged = true;
             }
         }
 
         if (ticksExisted > 30)
         {
-            spawnImpactParticles();
-            this.world.playSound(null, this.posX, this.posY, this.posZ, LGSoundEvents.ITEM_AUGMENT_FIRE_BOLT.getSoundEvent(), SoundCategory.PLAYERS, 3.0F, 1.5F);
-            setDead();
+            finishImpact();
         }
     }
 
@@ -121,14 +124,34 @@ public class LGEntityFireBolt extends EntityThrowable implements IEntityAddition
     }
 
     @Override
+    @SideOnly(Side.CLIENT)
+    public void handleStatusUpdate(byte id)
+    {
+        if (id == 3)
+        {
+            spawnImpactParticles();
+        }
+        else
+        {
+            super.handleStatusUpdate(id);
+        }
+    }
+
+    @Override
     protected void onImpact(RayTraceResult result)
     {
         if (result.typeOfHit == RayTraceResult.Type.BLOCK)
         {
-            spawnImpactParticles();
-            this.world.playSound(null, this.posX, this.posY, this.posZ, LGSoundEvents.ITEM_AUGMENT_FIRE_BOLT.getSoundEvent(), SoundCategory.PLAYERS, 3.0F, 1.5F);
-            setDead();
+            finishImpact();
         }
+    }
+
+    private void finishImpact()
+    {
+        if (world.isRemote || isDead) return;
+        world.setEntityState(this, (byte) 3);
+        world.playSound(null, posX, posY, posZ, LGSoundEvents.ITEM_AUGMENT_FIRE_BOLT.getSoundEvent(), SoundCategory.PLAYERS, 3.0F, 1.5F);
+        setDead();
     }
 
     private void spawnImpactParticles()
@@ -142,32 +165,36 @@ public class LGEntityFireBolt extends EntityThrowable implements IEntityAddition
             double vx = Math.cos(theta) * Math.cos(phi) * speed;
             double vy = Math.sin(phi) * speed + 0.05D;
             double vz = Math.sin(theta) * Math.cos(phi) * speed;
-            LGParticleHandler.spawnFireSwirlFX(this.world, this.posX, this.posY, this.posZ, vx, vy, vz, 1.5F);
-            LGParticleHandler.spawnFireSwirlFX(this.world, this.posX, this.posY, this.posZ, vx * 0.4D, vy * 0.4D, vz * 0.4D, 2.0F);
+            LGParticleHandler.spawnFireSwirlFX(this.world, this.posX, this.posY - 0.5D, this.posZ, vx, vy, vz, 1.5F);
+            LGParticleHandler.spawnFireSwirlFX(this.world, this.posX, this.posY - 0.5D, this.posZ, vx * 0.4D, vy * 0.4D, vz * 0.4D, 2.0F);
         }
     }
 
     @Override
-    public void readEntityFromNBT(NBTTagCompound compound)
+    public void readEntityFromNBT(@NotNull NBTTagCompound compound)
     {
-        throwerID = compound.getInteger("throwerID");
+        super.readEntityFromNBT(compound);
+        damage_per_hit = compound.getDouble("Damage");
     }
 
     @Override
-    public void writeEntityToNBT(NBTTagCompound compound)
+    public void writeEntityToNBT(@NotNull NBTTagCompound compound)
     {
-        compound.setInteger("throwerID", throwerID);
+        super.writeEntityToNBT(compound);
+        compound.setDouble("Damage", damage_per_hit);
     }
 
     @Override
     public void writeSpawnData(ByteBuf buffer)
     {
-        buffer.writeInt(throwerID);
+        EntityLivingBase shooter = getThrower();
+        buffer.writeInt(shooter != null ? shooter.getEntityId() : -1);
     }
 
     @Override
     public void readSpawnData(ByteBuf buffer)
     {
-        throwerID = buffer.readInt();
+        Entity shooter = world.getEntityByID(buffer.readInt());
+        this.thrower = shooter instanceof EntityLivingBase ? (EntityLivingBase) shooter : null;
     }
 }

@@ -18,7 +18,6 @@ import net.minecraft.util.*;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.text.TextFormatting;
 import net.minecraft.world.World;
-import net.minecraftforge.fml.relauncher.FMLLaunchHandler;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
@@ -27,6 +26,7 @@ import mod.emt.legendgear.LegendGear;
 import mod.emt.legendgear.client.particle.LGParticleHandler;
 import mod.emt.legendgear.init.LGSoundEvents;
 import mod.emt.legendgear.util.TooltipHelper;
+import org.jetbrains.annotations.NotNull;
 
 public class LGItemMagicMirror extends Item
 {
@@ -40,7 +40,7 @@ public class LGItemMagicMirror extends Item
         addPropertyOverride(new ResourceLocation(LegendGear.MOD_ID, "status"), new IItemPropertyGetter()
         {
             @SideOnly(Side.CLIENT)
-            public float apply(ItemStack stack, @Nullable World world, @Nullable EntityLivingBase entity)
+            public float apply(@NotNull ItemStack stack, @Nullable World world, @Nullable EntityLivingBase entity)
             {
                 if (stack.getItem() instanceof LGItemMagicMirror)
                 {
@@ -52,7 +52,7 @@ public class LGItemMagicMirror extends Item
     }
 
     @Override
-    public ActionResult<ItemStack> onItemRightClick(World world, EntityPlayer player, EnumHand hand)
+    public @NotNull ActionResult<ItemStack> onItemRightClick(@NotNull World world, EntityPlayer player, @NotNull EnumHand hand)
     {
         ItemStack stack = player.getHeldItem(hand);
         if (!isNBTOutdoors() && stack.hasTagCompound() && stack.getTagCompound().hasKey("lastSkyX"))
@@ -65,7 +65,7 @@ public class LGItemMagicMirror extends Item
     }
 
     @Override
-    public ItemStack onItemUseFinish(ItemStack stack, World world, EntityLivingBase entity)
+    public @NotNull ItemStack onItemUseFinish(@NotNull ItemStack stack, @NotNull World world, @NotNull EntityLivingBase entity)
     {
         if (entity instanceof EntityPlayer)
         {
@@ -113,7 +113,7 @@ public class LGItemMagicMirror extends Item
     }
 
     @Override
-    public void onUpdate(ItemStack stack, World world, Entity entity, int itemSlot, boolean isSelected)
+    public void onUpdate(@NotNull ItemStack stack, @NotNull World world, Entity entity, int itemSlot, boolean isSelected)
     {
         if (entity.ticksExisted % 20 == 0 && entity instanceof EntityPlayer)
         {
@@ -132,32 +132,32 @@ public class LGItemMagicMirror extends Item
     }
 
     @Override
-    public EnumAction getItemUseAction(ItemStack stack)
+    public @NotNull EnumAction getItemUseAction(@NotNull ItemStack stack)
     {
         return EnumAction.BLOCK;
     }
 
     @Override
-    public int getMaxItemUseDuration(ItemStack stack)
+    public int getMaxItemUseDuration(@NotNull ItemStack stack)
     {
         return 70;
     }
 
     @Override
-    public void addInformation(ItemStack stack, @Nullable World world, List<String> tooltip, ITooltipFlag flags)
+    public void addInformation(@NotNull ItemStack stack, @Nullable World world, @NotNull List<String> tooltip, @NotNull ITooltipFlag flags)
     {
         TooltipHelper.addWrappedTooltip(tooltip, TextFormatting.GRAY, I18n.format("tooltip.legendgear.magic_mirror"));
     }
 
     @Override
     @SideOnly(Side.CLIENT)
-    public boolean hasEffect(ItemStack stack)
+    public boolean hasEffect(@NotNull ItemStack stack)
     {
         return false;
     }
 
     @Override
-    public void onUsingTick(ItemStack stack, EntityLivingBase entity, int time)
+    public void onUsingTick(@NotNull ItemStack stack, @NotNull EntityLivingBase entity, int time)
     {
         if (entity instanceof EntityPlayer)
         {
@@ -173,7 +173,7 @@ public class LGItemMagicMirror extends Item
                 double r = 2 * (1 - progress);
                 for (int i = 0; i < 3; i++)
                 {
-                    LGParticleHandler.spawnMagicRuneFX(player.world, player.posX + Math.cos(theta) * r, player.posY, player.posZ + Math.sin(theta) * r, 0.0D, 0.1D, 0.0D, 1.5F);
+                    LGParticleHandler.spawnMagicRuneFX(player.world, player.posX + Math.cos(theta) * r, player.posY - 0.5D, player.posZ + Math.sin(theta) * r, 0.0D, 0.1D, 0.0D, 1.5F);
                     theta += Math.PI * 2 / 3;
                 }
             }
@@ -186,7 +186,7 @@ public class LGItemMagicMirror extends Item
     }
 
     @Override
-    public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged)
+    public boolean shouldCauseReequipAnimation(@NotNull ItemStack oldStack, @NotNull ItemStack newStack, boolean slotChanged)
     {
         return slotChanged;
     }

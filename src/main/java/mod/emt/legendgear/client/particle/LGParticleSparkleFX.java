@@ -17,6 +17,8 @@ public class LGParticleSparkleFX extends Particle
     float baseScale;
     private EntityPlayer attachedPlayer;
     private Vec3d localOffset;
+    private Vec3d localMotion = Vec3d.ZERO;
+    private Vec3d prevLocalOffset;
 
     public LGParticleSparkleFX(World world, double xCoord, double yCoord, double zCoord, double xSpeed, double ySpeed, double zSpeed, float scale)
     {
@@ -51,7 +53,15 @@ public class LGParticleSparkleFX extends Particle
             this.setExpired();
         }
 
-        this.move(this.motionX, this.motionY, this.motionZ);
+        if (this.attachedPlayer != null)
+        {
+            this.prevLocalOffset = this.localOffset;
+            this.localOffset = this.localOffset.add(this.localMotion);
+        }
+        else
+        {
+            this.move(this.motionX, this.motionY, this.motionZ);
+        }
 
         this.hue += 0.3D;
         float freshness = 1.0F - (float) this.particleAge / (float) this.particleMaxAge;
@@ -67,6 +77,8 @@ public class LGParticleSparkleFX extends Particle
     {
         this.attachedPlayer = player;
         this.localOffset = new Vec3d(this.posX - player.posX, this.posY - player.posY - player.getEyeHeight(), this.posZ - player.posZ).rotateYaw(player.rotationYaw * 0.017453292F).rotatePitch(player.rotationPitch * 0.017453292F);
+        this.prevLocalOffset = this.localOffset;
+        this.localMotion = new Vec3d(this.motionX, this.motionY, this.motionZ).rotateYaw((float) Math.toRadians(player.rotationYaw)).rotatePitch((float) Math.toRadians(player.rotationPitch));
         return this;
     }
 
@@ -75,7 +87,7 @@ public class LGParticleSparkleFX extends Particle
     {
         if (attachedPlayer != null)
         {
-            Vec3d offset = localOffset.rotatePitch(-attachedPlayer.rotationPitch * 0.017453292F).rotateYaw(-attachedPlayer.rotationYaw * 0.017453292F);
+            Vec3d offset = this.prevLocalOffset.add(this.localOffset.subtract(this.prevLocalOffset).scale(partialTicks)).rotatePitch((float) -Math.toRadians(attachedPlayer.rotationPitch)).rotateYaw((float) -Math.toRadians(attachedPlayer.rotationYaw));
             double x = attachedPlayer.lastTickPosX + (attachedPlayer.posX - attachedPlayer.lastTickPosX) * partialTicks;
             double y = attachedPlayer.lastTickPosY + (attachedPlayer.posY - attachedPlayer.lastTickPosY) * partialTicks;
             double z = attachedPlayer.lastTickPosZ + (attachedPlayer.posZ - attachedPlayer.lastTickPosZ) * partialTicks;

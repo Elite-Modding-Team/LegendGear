@@ -15,7 +15,7 @@ import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
-import net.minecraftforge.fml.relauncher.FMLLaunchHandler;
+import net.minecraftforge.fml.common.gameevent.TickEvent;
 
 import baubles.api.cap.BaublesCapabilities;
 import baubles.api.inv.BaublesInventoryWrapper;
@@ -30,6 +30,10 @@ import mod.emt.legendgear.item.LGItemPyroAmulet;
 @Mod.EventBusSubscriber(modid = LegendGear.MOD_ID)
 public class LGAmuletEvent
 {
+    private static final String AERO_PARTICLE_TIMER = "LGAeroParticleTimer";
+    private static final int AERO_PARTICLE_DURATION = 120;
+    private static final int AERO_PARTICLE_FADE = 30;
+
     @SubscribeEvent
     public static void onAmuletEffectAttack(LivingAttackEvent event)
     {
@@ -57,8 +61,7 @@ public class LGAmuletEvent
                         arrow.motionZ = look.z * speed;
                         arrow.rotationYaw = (float) (Math.atan2(arrow.motionX, arrow.motionZ) * 180.0D / Math.PI);
                         arrow.rotationPitch = (float) (Math.atan2(arrow.motionY, speed) * 180.0D / Math.PI);
-                        if (player instanceof EntityPlayerMP)
-                            ((EntityPlayerMP) player).connection.sendPacket(new SPacketEntityVelocity(arrow));
+                        if (player instanceof EntityPlayerMP) ((EntityPlayerMP) player).connection.sendPacket(new SPacketEntityVelocity(arrow));
                         arrow.shootingEntity = player;
                         arrow.motionX /= -0.10000000149011612D;
                         arrow.motionY /= -0.10000000149011612D;
@@ -71,26 +74,51 @@ public class LGAmuletEvent
                     }
                     else
                     {
-                        // TODO: Improve particles to be similar to 1.5.2
-                        for (int j = 0; j < 3; j++)
-                        {
-                            double azimuth = 5 * 0.3D + j * Math.PI * 2.0D / 3.0D;
-                            double r = 2.0D;
-                            double elevation = Math.sin(5 * 0.13D + j * Math.PI * 2.0D / 3.0D);
-                            double y = Math.sin(elevation) * r + player.posY;
-                            double out = Math.cos(elevation);
-                            double x = Math.sin(azimuth) * out * r + player.posX;
-                            double z = Math.cos(azimuth) * out * r + player.posZ;
-                            LGParticleHandler.spawnMagicRuneFX(player.world, x, y, z, player.getRNG().nextGaussian() * 0.002D, player.getRNG().nextGaussian() * 0.002D, player.getRNG().nextGaussian() * 0.002D, 1.0F);
-                        }
-
-                        LGParticleHandler.spawnMagicScrambleFX(player.world, arrow.posX, arrow.posY, arrow.posZ, arrow.motionX * 0.2D, arrow.motionY * 0.2D, arrow.motionZ * 0.2D, 6.0F);
+                        player.getEntityData().setInteger(AERO_PARTICLE_TIMER, AERO_PARTICLE_DURATION);
+                        LGParticleHandler.spawnMagicScrambleFX(player.world, arrow.posX, arrow.posY - 0.5D, arrow.posZ, arrow.motionX * 0.2D, arrow.motionY * 0.2D, arrow.motionZ * 0.2D, 6.0F);
                     }
-
                     event.setCanceled(true);
                 }
             }
         }
+    }
+
+    @SubscribeEvent
+    public static void onAeroParticleTick(TickEvent.PlayerTickEvent event)
+    {
+        EntityPlayer player = event.player;
+        if (event.phase != TickEvent.Phase.END || !player.world.isRemote)
+        {
+            return;
+        }
+
+        int timer = player.getEntityData().getInteger(AERO_PARTICLE_TIMER);
+        if (timer <= 0)
+        {
+            return;
+        }
+
+        double fade = Math.min(timer / (double) AERO_PARTICLE_FADE, 1.0D);
+        int count = player.ticksExisted;
+
+        for (int j = 0; j < 3; j++)
+        {
+            if (player.getRNG().nextDouble() > fade)
+            {
+                continue;
+            }
+
+            double azimuth = count * 0.3D + j * Math.PI * 2.0D / 3.0D;
+            double r = 2.0D;
+            double elevation = Math.sin(count * 0.13D + j * Math.PI * 2.0D / 3.0D);
+            double y = Math.sin(elevation) * r + player.posY;
+            double out = Math.cos(elevation);
+            double x = Math.sin(azimuth) * out * r + player.posX;
+            double z = Math.cos(azimuth) * out * r + player.posZ;
+            LGParticleHandler.spawnAttachedMagicRuneFX(player, x, y, z, player.getRNG().nextGaussian() * 0.002D, player.getRNG().nextGaussian() * 0.002D, player.getRNG().nextGaussian() * 0.002D, 1.0F);
+        }
+
+        player.getEntityData().setInteger(AERO_PARTICLE_TIMER, timer - 1);
     }
 
     @SubscribeEvent
@@ -105,9 +133,9 @@ public class LGAmuletEvent
             ItemStack stack = inv.getStackInSlot(0);
             if (stack.getItem() instanceof LGItemGeoAmulet && source == DamageSource.FALL)
             {
-                stack.damageItem((int) event.getAmount(), event.getEntityLiving());
                 if (!world.isRemote)
                 {
+                    stack.damageItem((int) event.getAmount(), event.getEntityLiving());
                     float scale = Math.min(event.getAmount() / 20.0F, 1.0F);
                     double radius = 3.0D + 12.0D * scale;
                     LGEntityQuake quake = new LGEntityQuake(world, player.posX, player.posY, player.posZ, player, true, radius);

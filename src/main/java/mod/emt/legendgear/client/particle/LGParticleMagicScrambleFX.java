@@ -7,8 +7,6 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 @SideOnly(Side.CLIENT)
 public class LGParticleMagicScrambleFX extends LGParticleMagicRuneFX
 {
-    double hue;
-
     public LGParticleMagicScrambleFX(World world, double xCoord, double yCoord, double zCoord, double xSpeed, double ySpeed, double zSpeed, float scale)
     {
         super(world, xCoord, yCoord, zCoord, xSpeed, ySpeed, zSpeed, scale);
@@ -19,8 +17,14 @@ public class LGParticleMagicScrambleFX extends LGParticleMagicRuneFX
     public void onUpdate()
     {
         super.onUpdate();
+
+        if (!this.isAlive())
+        {
+            return;
+        }
+
         this.setParticleTextureIndex((int) (Math.random() * 26.0D + 1.0D + 224.0D));
-        float freshness = 1.0F - (float) this.particleAge / this.particleMaxAge;
+        float freshness = Math.max(1.0F - (float) this.particleAge / this.particleMaxAge, 0.0F);
 
         this.particleGreen = Math.min(freshness * 2.0F, 1.0F);
         this.particleRed = Math.max(freshness * 2.0F - 1.0F, 0.0F);

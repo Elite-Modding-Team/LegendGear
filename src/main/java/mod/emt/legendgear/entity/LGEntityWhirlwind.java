@@ -6,18 +6,16 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.item.EntityXPOrb;
 import net.minecraft.entity.projectile.EntityThrowable;
-import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.EnumParticleTypes;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.common.registry.IEntityAdditionalSpawnData;
+import org.jetbrains.annotations.NotNull;
 
 public class LGEntityWhirlwind extends EntityThrowable implements IEntityAdditionalSpawnData
 {
-    private int throwerID;
-
     public LGEntityWhirlwind(World world)
     {
         super(world);
@@ -26,7 +24,6 @@ public class LGEntityWhirlwind extends EntityThrowable implements IEntityAdditio
     public LGEntityWhirlwind(World world, EntityLivingBase thrower)
     {
         super(world, thrower);
-        this.throwerID = thrower.getEntityId();
         setLocationAndAngles(thrower.posX, thrower.posY + thrower.getEyeHeight(), thrower.posZ, thrower.rotationYaw, thrower.rotationPitch);
         float speed = 0.4F;
         motionX = -MathHelper.sin(rotationYaw * 0.017453292F) * MathHelper.cos(rotationPitch * 0.017453292F) * speed;
@@ -39,6 +36,7 @@ public class LGEntityWhirlwind extends EntityThrowable implements IEntityAdditio
     public void onUpdate()
     {
         super.onUpdate();
+        if (isDead) return;
 
         if (world.isRemote)
         {
@@ -81,18 +79,23 @@ public class LGEntityWhirlwind extends EntityThrowable implements IEntityAdditio
             }
         }
 
-        for (Entity entity : world.getEntitiesWithinAABBExcludingEntity(this, getEntityBoundingBox().grow(2.5D)))
+        if (!world.isRemote)
         {
-            if (entity.getEntityId() != throwerID && (entity instanceof EntityLivingBase || entity instanceof EntityItem || entity instanceof EntityXPOrb))
+            EntityLivingBase shooter = getThrower();
+
+            for (Entity entity : world.getEntitiesWithinAABBExcludingEntity(this, getEntityBoundingBox().grow(2.5D)))
             {
-                entity.motionX += motionX;
-                entity.motionY += motionY;
-                entity.motionZ += motionZ;
-                entity.velocityChanged = true;
+                if (entity != shooter && (entity instanceof EntityLivingBase || entity instanceof EntityItem || entity instanceof EntityXPOrb))
+                {
+                    entity.motionX += motionX;
+                    entity.motionY += motionY;
+                    entity.motionZ += motionZ;
+                    entity.velocityChanged = true;
+                }
             }
         }
 
-        if (ticksExisted > 30)
+        if (!world.isRemote && ticksExisted > 30)
         {
             setDead();
         }
@@ -105,35 +108,25 @@ public class LGEntityWhirlwind extends EntityThrowable implements IEntityAdditio
     }
 
     @Override
-    protected void onImpact(RayTraceResult result)
+    protected void onImpact(@NotNull RayTraceResult result)
     {
-        if (result.typeOfHit == RayTraceResult.Type.BLOCK)
+        if (!world.isRemote && result.typeOfHit == RayTraceResult.Type.BLOCK)
         {
             setDead();
         }
     }
 
     @Override
-    public void readEntityFromNBT(NBTTagCompound compound)
-    {
-        throwerID = compound.getInteger("throwerID");
-    }
-
-    @Override
-    public void writeEntityToNBT(NBTTagCompound compound)
-    {
-        compound.setInteger("throwerID", throwerID);
-    }
-
-    @Override
     public void writeSpawnData(ByteBuf buffer)
     {
-        buffer.writeInt(throwerID);
+        EntityLivingBase shooter = getThrower();
+        buffer.writeInt(shooter != null ? shooter.getEntityId() : -1);
     }
 
     @Override
     public void readSpawnData(ByteBuf buffer)
     {
-        throwerID = buffer.readInt();
+        Entity shooter = world.getEntityByID(buffer.readInt());
+        this.thrower = shooter instanceof EntityLivingBase ? (EntityLivingBase) shooter : null;
     }
 }

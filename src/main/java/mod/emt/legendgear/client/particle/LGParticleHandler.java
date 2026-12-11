@@ -39,6 +39,14 @@ public class LGParticleHandler
         }
     }
 
+    public static void spawnAttachedMagicRuneFX(EntityPlayer player, double xCoord, double yCoord, double zCoord, double xSpeed, double ySpeed, double zSpeed, float scale)
+    {
+        if (FMLLaunchHandler.side().isClient())
+        {
+            Minecraft.getMinecraft().effectRenderer.addEffect(new LGParticleMagicRuneFX(player.world, xCoord, yCoord + 0.5D, zCoord, xSpeed, ySpeed, zSpeed, scale).attachTo(player));
+        }
+    }
+
     public static void spawnSparkleFX(World world, double xCoord, double yCoord, double zCoord, double xSpeed, double ySpeed, double zSpeed, float scale)
     {
         if (FMLLaunchHandler.side().isClient())
@@ -52,6 +60,16 @@ public class LGParticleHandler
         if (FMLLaunchHandler.side().isClient())
         {
             Minecraft.getMinecraft().effectRenderer.addEffect(new LGParticleSparkleFX(player.world, xCoord, yCoord + 0.5D, zCoord, 0.0D, 0.0D, 0.0D, scale).attachTo(player));
+        }
+    }
+
+    public static void spawnAttachedSparkleFX(EntityPlayer player, double xCoord, double yCoord, double zCoord, double xSpeed, double ySpeed, double zSpeed, float scale)
+    {
+        if (player.world.isRemote)
+        {
+            LGParticleSparkleFX particle = new LGParticleSparkleFX(player.world, xCoord, yCoord + 0.5D, zCoord, xSpeed, ySpeed, zSpeed, scale);
+            particle.attachTo(player);
+            Minecraft.getMinecraft().effectRenderer.addEffect(particle);
         }
     }
 }

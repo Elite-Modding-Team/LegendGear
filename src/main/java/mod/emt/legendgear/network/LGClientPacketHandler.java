@@ -1,10 +1,12 @@
 package mod.emt.legendgear.network;
 
+import mod.emt.legendgear.init.LGItems;
 import mod.emt.legendgear.init.LGSoundEvents;
 import mod.emt.legendgear.util.MedallionAugmentHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.init.SoundEvents;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumParticleTypes;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.world.World;
@@ -62,6 +64,21 @@ public class LGClientPacketHandler {
                 player.timeInPortal = 0F;
                 player.prevTimeInPortal = 0F;
             }
+        });
+    }
+
+    public static void handlePhoenixActivation(LGPacketPhoenixActivation packet)
+    {
+        Minecraft.getMinecraft().addScheduledTask(() ->
+        {
+            Minecraft mc = Minecraft.getMinecraft();
+            if (mc.player == null || mc.world == null)
+            {
+                return;
+            }
+
+            ItemStack stack = new ItemStack(packet.isCharm() ? LGItems.PHOENIX_CHARM : LGItems.PHOENIX_FEATHER);
+            mc.entityRenderer.displayItemActivation(stack);
         });
     }
 

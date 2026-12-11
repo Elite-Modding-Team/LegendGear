@@ -17,7 +17,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.*;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
-import net.minecraftforge.fml.relauncher.FMLLaunchHandler;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
@@ -25,6 +24,7 @@ import mod.emt.legendgear.block.LGBlockMysticShrub;
 import mod.emt.legendgear.client.particle.LGParticleHandler;
 import mod.emt.legendgear.init.LGBlocks;
 import mod.emt.legendgear.init.LGSoundEvents;
+import org.jetbrains.annotations.NotNull;
 
 public class LGItemMagicPowder extends Item
 {
@@ -34,7 +34,7 @@ public class LGItemMagicPowder extends Item
     }
 
     @Override
-    public boolean itemInteractionForEntity(ItemStack stack, EntityPlayer player, EntityLivingBase target, EnumHand hand)
+    public boolean itemInteractionForEntity(@NotNull ItemStack stack, @NotNull EntityPlayer player, @NotNull EntityLivingBase target, @NotNull EnumHand hand)
     {
         boolean success = false;
 
@@ -52,7 +52,10 @@ public class LGItemMagicPowder extends Item
                     ageable.setGrowingAge(-20 * 300);
                 }
             }
-            spawnParticles(target.world, target.posX, target.posY + target.height / 2, target.posZ);
+            if (target.world.isRemote)
+            {
+                target.world.spawnParticle(EnumParticleTypes.EXPLOSION_LARGE, target.posX, target.posY + target.height / 2.0F, target.posZ, 0, 0, 0);
+            }
             success = true;
         }
 
@@ -110,7 +113,7 @@ public class LGItemMagicPowder extends Item
                 stack.shrink(1);
             }
 
-            spawnParticles(target.world, target.posX, target.posY + target.height / 2, target.posZ);
+            spawnParticles(target);
 
             target.world.playSound(null, target.getPosition(), LGSoundEvents.ITEM_MAGIC_POWDER_SPRINKLE.getSoundEvent(), SoundCategory.AMBIENT, 0.2F, 1.0F);
             target.world.playSound(null, target.getPosition(), LGSoundEvents.ITEM_MAGIC_POWDER_TRANSFORM.getSoundEvent(), SoundCategory.AMBIENT, 1.0F, 0.7F + target.world.rand.nextFloat() * 0.5F);
@@ -123,13 +126,13 @@ public class LGItemMagicPowder extends Item
 
     @SideOnly(Side.CLIENT)
     @Override
-    public boolean hasEffect(ItemStack stack)
+    public boolean hasEffect(@NotNull ItemStack stack)
     {
         return true;
     }
 
     @Override
-    public EnumActionResult onItemUseFirst(EntityPlayer player, World world, BlockPos pos, EnumFacing side, float hitX, float hitY, float hitZ, EnumHand hand)
+    public @NotNull EnumActionResult onItemUseFirst(EntityPlayer player, World world, @NotNull BlockPos pos, @NotNull EnumFacing side, float hitX, float hitY, float hitZ, @NotNull EnumHand hand)
     {
         ItemStack stack = player.getHeldItem(hand);
         IBlockState state = world.getBlockState(pos);
@@ -227,7 +230,7 @@ public class LGItemMagicPowder extends Item
                 world.spawnParticle(EnumParticleTypes.EXPLOSION_LARGE, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 0, 0, 0);
                 for (int i = 0; i < 20; i++)
                 {
-                    LGParticleHandler.spawnSparkleFX(world, pos.getX() + 0.5D + world.rand.nextGaussian() * 0.5D, pos.getY() + 0.5D + world.rand.nextGaussian() * 0.5D, pos.getZ() + 0.5D + world.rand.nextGaussian() * 0.5D, 0.0D, -0.02D, 0.0D, 1.0F);
+                    LGParticleHandler.spawnSparkleFX(world, pos.getX() + 0.5D + world.rand.nextGaussian() * 0.5D, pos.getY() + world.rand.nextGaussian() * 0.5D, pos.getZ() + 0.5D + world.rand.nextGaussian() * 0.5D, 0.0D, -0.02D, 0.0D, 1.0F);
                 }
             }
             else
@@ -240,14 +243,15 @@ public class LGItemMagicPowder extends Item
         return success ? EnumActionResult.SUCCESS : EnumActionResult.PASS;
     }
 
-    private void spawnParticles(World world, double x, double y, double z)
+    private void spawnParticles(EntityLivingBase target)
     {
+        World world = target.world;
         if (world.isRemote)
         {
-            world.spawnParticle(EnumParticleTypes.EXPLOSION_LARGE, x, y, z, 0, 0, 0);
+            world.spawnParticle(EnumParticleTypes.EXPLOSION_LARGE, target.posX, target.posY + target.height / 2.0F, target.posZ, 0, 0, 0);
             for (int i = 0; i < 20; i++)
             {
-                LGParticleHandler.spawnSparkleFX(world, x + world.rand.nextGaussian() * 0.5D, y + world.rand.nextGaussian() * 0.5D, z + world.rand.nextGaussian() * 0.5D, 0.0D, -0.02D, 0.0D, 1.0F);
+                LGParticleHandler.spawnSparkleFX(world, target.posX + world.rand.nextGaussian() * 0.5D, target.posY + world.rand.nextGaussian() * 0.5D, target.posZ + world.rand.nextGaussian() * 0.5D, 0.0D, -0.02D, 0.0D, 1.0F);
             }
         }
     }

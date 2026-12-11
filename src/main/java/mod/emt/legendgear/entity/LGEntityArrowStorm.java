@@ -11,15 +11,15 @@ import net.minecraft.util.EnumParticleTypes;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.common.registry.IEntityAdditionalSpawnData;
-import net.minecraftforge.fml.relauncher.FMLLaunchHandler;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
 public class LGEntityArrowStorm extends Entity implements IEntityAdditionalSpawnData
 {
-    public static int MAX_LIFESPAN = 100;
-    public static double RADIUS = 8.0D;
-    public static EntityLivingBase thrower;
+    public static final int MAX_LIFESPAN = 100;
+    public static final double RADIUS = 8.0D;
+    public EntityLivingBase thrower;
     public int lifetime;
 
     public LGEntityArrowStorm(World world, double x, double y, double z, EntityLivingBase responsible)
@@ -91,12 +91,12 @@ public class LGEntityArrowStorm extends Entity implements IEntityAdditionalSpawn
     }
 
     @Override
-    protected void readEntityFromNBT(NBTTagCompound var1)
+    protected void readEntityFromNBT(@NotNull NBTTagCompound var1)
     {
     }
 
     @Override
-    protected void writeEntityToNBT(NBTTagCompound var1)
+    protected void writeEntityToNBT(@NotNull NBTTagCompound var1)
     {
     }
 
@@ -127,11 +127,7 @@ public class LGEntityArrowStorm extends Entity implements IEntityAdditionalSpawn
     @Override
     public void readSpawnData(ByteBuf data)
     {
-        final Entity shooter = world.getEntityByID(data.readInt());
-
-        if (shooter instanceof EntityLivingBase)
-        {
-            this.thrower = (EntityLivingBase) thrower;
-        }
+        Entity shooter = world.getEntityByID(data.readInt());
+        this.thrower = shooter instanceof EntityLivingBase ? (EntityLivingBase) shooter : null;
     }
 }
