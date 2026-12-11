@@ -6,11 +6,13 @@
 ## 1.2.4
 ### Changed
 - Improved sprinting with the Whirlwind Boots on liquids, you will no longer randomly burn when sprinting on lava.
+- Mobs carried by the Titan Band will no longer damage the carrier.
 ### Fixed
 - Fixed bomb flowers, clay urns, and sword pedestals connecting to fences and walls.
 - Fixed Whirlwind Boots sprinting speed being slower and inconsistent compared to the original LegendGear.
 - Fixed choppy boomerang animation.
 - Fixed mobs carried by the Titan Band being directly on top of the player's head rather than floating.
+- Fixed the position of the augment charging particles when moving.
 ---
 ## 1.2.3
 ### Added

@@ -1,15 +1,22 @@
 package mod.emt.legendgear.client.particle;
 
 import net.minecraft.client.particle.Particle;
+import net.minecraft.client.renderer.BufferBuilder;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
+import org.jetbrains.annotations.NotNull;
 
 @SideOnly(Side.CLIENT)
 public class LGParticleSparkleFX extends Particle
 {
     double hue;
     float baseScale;
+    private EntityPlayer attachedPlayer;
+    private Vec3d localOffset;
 
     public LGParticleSparkleFX(World world, double xCoord, double yCoord, double zCoord, double xSpeed, double ySpeed, double zSpeed, float scale)
     {
@@ -54,6 +61,31 @@ public class LGParticleSparkleFX extends Particle
         this.particleGreen = 1.0F;
         this.particleBlue = freshness;
         this.particleScale = freshness * this.baseScale;
+    }
+
+    public LGParticleSparkleFX attachTo(EntityPlayer player)
+    {
+        this.attachedPlayer = player;
+        this.localOffset = new Vec3d(this.posX - player.posX, this.posY - player.posY - player.getEyeHeight(), this.posZ - player.posZ).rotateYaw(player.rotationYaw * 0.017453292F).rotatePitch(player.rotationPitch * 0.017453292F);
+        return this;
+    }
+
+    @Override
+    public void renderParticle(@NotNull BufferBuilder buffer, @NotNull Entity entity, float partialTicks, float rotationX, float rotationZ, float rotationYZ, float rotationXY, float rotationXZ)
+    {
+        if (attachedPlayer != null)
+        {
+            Vec3d offset = localOffset.rotatePitch(-attachedPlayer.rotationPitch * 0.017453292F).rotateYaw(-attachedPlayer.rotationYaw * 0.017453292F);
+            double x = attachedPlayer.lastTickPosX + (attachedPlayer.posX - attachedPlayer.lastTickPosX) * partialTicks;
+            double y = attachedPlayer.lastTickPosY + (attachedPlayer.posY - attachedPlayer.lastTickPosY) * partialTicks;
+            double z = attachedPlayer.lastTickPosZ + (attachedPlayer.posZ - attachedPlayer.lastTickPosZ) * partialTicks;
+            this.setPosition(x + offset.x, y + attachedPlayer.getEyeHeight() + offset.y, z + offset.z);
+            this.prevPosX = this.posX;
+            this.prevPosY = this.posY;
+            this.prevPosZ = this.posZ;
+        }
+
+        super.renderParticle(buffer, entity, partialTicks, rotationX, rotationZ, rotationYZ, rotationXY, rotationXZ);
     }
 
     @Override

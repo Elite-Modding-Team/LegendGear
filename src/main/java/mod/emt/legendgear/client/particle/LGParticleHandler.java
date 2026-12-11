@@ -1,6 +1,7 @@
 package mod.emt.legendgear.client.particle;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.FMLLaunchHandler;
 
@@ -35,6 +36,14 @@ public class LGParticleHandler
         if (FMLLaunchHandler.side().isClient())
         {
             Minecraft.getMinecraft().effectRenderer.addEffect(new LGParticleSparkleFX(world, xCoord, yCoord + 0.5D, zCoord, xSpeed, ySpeed, zSpeed, scale));
+        }
+    }
+
+    public static void spawnAttachedSparkleFX(EntityPlayer player, double xCoord, double yCoord, double zCoord, float scale)
+    {
+        if (FMLLaunchHandler.side().isClient())
+        {
+            Minecraft.getMinecraft().effectRenderer.addEffect(new LGParticleSparkleFX(player.world, xCoord, yCoord + 0.5D, zCoord, 0.0D, 0.0D, 0.0D, scale).attachTo(player));
         }
     }
 }

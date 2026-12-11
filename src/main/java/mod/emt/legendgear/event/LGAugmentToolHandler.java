@@ -217,8 +217,8 @@ public class LGAugmentToolHandler
         offx *= h;
         offz *= h;
         double sparkSpan = 0.6D;
-        LGParticleHandler.spawnSparkleFX(player.world, x + offx * sparkSpan, y + v * sparkSpan, z + offz * sparkSpan, 0.0D, 0.0D, 0.0D, 0.3F);
-        LGParticleHandler.spawnSparkleFX(player.world, x - offx * sparkSpan, y - v * sparkSpan, z - offz * sparkSpan, 0.0D, 0.0D, 0.0D, 0.3F);
+        LGParticleHandler.spawnAttachedSparkleFX(player, x + offx * sparkSpan, y + v * sparkSpan, z + offz * sparkSpan, 0.3F);
+        LGParticleHandler.spawnAttachedSparkleFX(player, x - offx * sparkSpan, y - v * sparkSpan, z - offz * sparkSpan, 0.3F);
     }
 
     @SideOnly(Side.CLIENT)
@@ -228,7 +228,7 @@ public class LGAugmentToolHandler
         double x = pos[0] + RAND.nextGaussian() * 0.05D;
         double y = pos[1] + RAND.nextGaussian() * 0.05D;
         double z = pos[2] + RAND.nextGaussian() * 0.05D;
-        LGParticleHandler.spawnSparkleFX(player.world, x, y, z, 0.0D, 0.0D, 0.0D, 0.6F);
+        LGParticleHandler.spawnAttachedSparkleFX(player, x, y, z, 0.6F);
     }
 
     @SideOnly(Side.CLIENT)
