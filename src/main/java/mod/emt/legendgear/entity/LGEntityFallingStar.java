@@ -74,6 +74,9 @@ public class LGEntityFallingStar extends Entity implements IEntityAdditionalSpaw
     public void onUpdate()
     {
         super.onUpdate();
+        double oldX = this.posX;
+        double oldY = this.posY;
+        double oldZ = this.posZ;
         this.motionY = -2.0D;
         this.move(MoverType.SELF, this.motionX, this.motionY, this.motionZ);
 
@@ -96,10 +99,10 @@ public class LGEntityFallingStar extends Entity implements IEntityAdditionalSpaw
 
         if (this.world.isRemote)
         {
-            double x = impact ? posX : prevPosX;
-            double y = impact ? posY : prevPosY;
-            double z = impact ? posZ : prevPosZ;
-            LGParticleHandler.spawnSparkleFX(world, x, y - 0.5D, z, rand.nextGaussian() * 0.2D, rand.nextGaussian() * 0.2D, rand.nextGaussian() * 0.2D, 4.0F * dwindleTimer / LGConfig.GENERAL_SETTINGS.fallenStarLifetime);
+            double x = this.impact ? this.posX : oldX;
+            double y = this.impact ? this.posY : oldY;
+            double z = this.impact ? this.posZ : oldZ;
+            LGParticleHandler.spawnSparkleFX(world, x, y, z, rand.nextGaussian() * 0.2D, rand.nextGaussian() * 0.2D, rand.nextGaussian() * 0.2D, 4.0F * dwindleTimer / LGConfig.GENERAL_SETTINGS.fallenStarLifetime);
         }
         else if (this.impact && this.dwindleTimer % 25 == 0)
         {

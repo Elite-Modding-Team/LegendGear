@@ -16,6 +16,7 @@ public class LGParticleMagicRuneFX extends Particle
     private EntityPlayer attachedPlayer;
     private Vec3d localOffset;
     double hue;
+    private Vec3d prevLocalOffset;
 
     public LGParticleMagicRuneFX(World world, double xCoord, double yCoord, double zCoord, double xSpeed, double ySpeed, double zSpeed, float scale)
     {
@@ -40,6 +41,7 @@ public class LGParticleMagicRuneFX extends Particle
     {
         this.attachedPlayer = player;
         this.localOffset = new Vec3d(this.posX - player.posX, this.posY - player.posY, this.posZ - player.posZ);
+        this.prevLocalOffset = this.localOffset;
         return this;
     }
 
@@ -56,7 +58,15 @@ public class LGParticleMagicRuneFX extends Particle
             return;
         }
 
-        this.move(this.motionX, this.motionY, this.motionZ);
+        if (this.attachedPlayer != null)
+        {
+            this.prevLocalOffset = this.localOffset;
+            this.localOffset = this.localOffset.add(this.motionX, this.motionY, this.motionZ);
+        }
+        else
+        {
+            this.move(this.motionX, this.motionY, this.motionZ);
+        }
 
         this.hue += 0.3D;
         float r = (float) Math.sin(this.hue) / 2.0F + 0.5F;
@@ -78,7 +88,8 @@ public class LGParticleMagicRuneFX extends Particle
             double x = attachedPlayer.lastTickPosX + (attachedPlayer.posX - attachedPlayer.lastTickPosX) * partialTicks;
             double y = attachedPlayer.lastTickPosY + (attachedPlayer.posY - attachedPlayer.lastTickPosY) * partialTicks;
             double z = attachedPlayer.lastTickPosZ + (attachedPlayer.posZ - attachedPlayer.lastTickPosZ) * partialTicks;
-            this.setPosition(x + localOffset.x, y + localOffset.y, z + localOffset.z);
+            Vec3d offset = this.prevLocalOffset.add(this.localOffset.subtract(this.prevLocalOffset).scale(partialTicks));
+            this.setPosition(x + offset.x, y + offset.y, z + offset.z);
             this.prevPosX = this.posX;
             this.prevPosY = this.posY;
             this.prevPosZ = this.posZ;
@@ -90,6 +101,6 @@ public class LGParticleMagicRuneFX extends Particle
     @Override
     public int getBrightnessForRender(float partialTick)
     {
-        return 15728880;
+        return 240;
     }
 }

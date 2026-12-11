@@ -38,11 +38,12 @@ public class LGParticleFireSwirlFX extends Particle
         if (this.particleAge++ >= this.particleMaxAge)
         {
             this.setExpired();
+            return;
         }
 
         this.move(this.motionX, this.motionY, this.motionZ);
 
-        float freshness = 1.0F - (float) this.particleAge / (float) this.particleMaxAge;
+        float freshness = Math.max(1.0F - (float) this.particleAge / this.particleMaxAge, 0.0F);
         float r = Math.min(freshness * 3.0F, 1.0F);
         float g = Math.max(Math.min(freshness * 3.0F - 1.0F, 1.0F), 0.0F);
         float b = Math.max(Math.min(freshness * 3.0F - 2.0F, 1.0F), 0.0F);
@@ -50,12 +51,12 @@ public class LGParticleFireSwirlFX extends Particle
         this.particleRed = r;
         this.particleGreen = g;
         this.particleBlue = b;
-        this.particleScale = (1.5F - 0.0F * freshness) * this.baseScale;
+        this.particleScale = 1.5F * this.baseScale;
     }
 
     @Override
     public int getBrightnessForRender(float partialTick)
     {
-        return 15728880;
+        return 240;
     }
 }

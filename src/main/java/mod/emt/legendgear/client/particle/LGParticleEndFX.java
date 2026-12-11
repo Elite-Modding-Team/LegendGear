@@ -20,6 +20,6 @@ public class LGParticleEndFX extends ParticlePortal
     @Override
     public int getBrightnessForRender(float partialTick)
     {
-        return 15728880;
+        return 240;
     }
 }

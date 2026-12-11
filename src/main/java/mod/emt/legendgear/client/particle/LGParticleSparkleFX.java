@@ -13,7 +13,6 @@ import org.jetbrains.annotations.NotNull;
 @SideOnly(Side.CLIENT)
 public class LGParticleSparkleFX extends Particle
 {
-    double hue;
     float baseScale;
     private EntityPlayer attachedPlayer;
     private Vec3d localOffset;
@@ -35,9 +34,8 @@ public class LGParticleSparkleFX extends Particle
         this.canCollide = false;
         this.particleMaxAge = 6;
         this.particleAge = 0;
-        this.particleScale = 1.5F;
         this.baseScale = scale;
-        this.hue = Math.random() * Math.PI * 2.0D;
+        this.particleScale = scale;
         this.onUpdate();
     }
 
@@ -51,6 +49,7 @@ public class LGParticleSparkleFX extends Particle
         if (this.particleAge++ >= this.particleMaxAge)
         {
             this.setExpired();
+            return;
         }
 
         if (this.attachedPlayer != null)
@@ -63,8 +62,7 @@ public class LGParticleSparkleFX extends Particle
             this.move(this.motionX, this.motionY, this.motionZ);
         }
 
-        this.hue += 0.3D;
-        float freshness = 1.0F - (float) this.particleAge / (float) this.particleMaxAge;
+        float freshness = Math.max(1.0F - (float) this.particleAge / this.particleMaxAge, 0.0F);
 
         this.particleAlpha = 1.0F;
         this.particleRed = 1.0F;
@@ -103,6 +101,6 @@ public class LGParticleSparkleFX extends Particle
     @Override
     public int getBrightnessForRender(float partialTick)
     {
-        return 15728880;
+        return 240;
     }
 }

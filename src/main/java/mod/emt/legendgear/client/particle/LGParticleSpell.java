@@ -63,9 +63,10 @@ public class LGParticleSpell
         double gy = rand.nextGaussian();
         double gz = rand.nextGaussian();
         Vec3d outward = new Vec3d(gx, gy, gz).normalize();
-        gx = outward.x * rand.nextDouble() * spread;
-        gy = outward.y * rand.nextDouble() * spread;
-        gz = outward.z * rand.nextDouble() * spread;
+        double distance = rand.nextDouble() * spread;
+        gx = outward.x * distance;
+        gy = outward.y * distance;
+        gz = outward.z * distance;
         LGParticleSpell particle = new LGParticleSpell();
         particle.x = gx;
         particle.y = gy;
@@ -82,8 +83,9 @@ public class LGParticleSpell
 
     public boolean tick()
     {
-        if (hibernateTime-- > 0)
+        if (hibernateTime > 0)
         {
+            hibernateTime--;
             return true;
         }
         vx += ax;
@@ -96,7 +98,7 @@ public class LGParticleSpell
         y += vy;
         z += vz;
         lifeTicks++;
-        age  = (double) lifeTicks / (double) maxLife;
+        age = (double) lifeTicks / (double) Math.max(maxLife, 1);
         return age  < 1.0D;
     }
 
