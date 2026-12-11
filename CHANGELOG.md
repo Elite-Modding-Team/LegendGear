@@ -10,6 +10,7 @@
 - Improved sprinting with the Whirlwind Boots on liquids, you will no longer randomly burn when sprinting on lava.
 - Mobs carried by the Titan Band will no longer damage the carrier.
 - Improved rainbow transition and added a fade out effect to the Spotting Scope's ping entity.
+- Magic Boomerangs can now pick up multiple items at a time, the Training Boomerang will still retain the old behavior.
 ### Fixed
 - Fixed bomb flowers, clay urns, and sword pedestals connecting to fences and walls.
 - Fixed Whirlwind Boots sprinting speed being slower and inconsistent compared to the original LegendGear.
@@ -18,6 +19,8 @@
 - Fixed the position of the augment charging particles when moving.
 - Fixed Spotting Scope's vignette effect not working when equipped on the off-hand slot.
 - Fixed Spotting Scope's first person rotation when equipped on the off-hand slot.
+- Fixed odd behavior when boomerangs are used from the off-hand slot, which now allows you to properly dual wield boomerangs if you wanted to.
+- Fixed boomerangs being duplicated when thrown from the off-hand slot while in Creative mode.
 ---
 ## 1.2.3
 ### Added

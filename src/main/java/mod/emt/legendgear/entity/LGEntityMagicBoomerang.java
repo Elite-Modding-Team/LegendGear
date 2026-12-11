@@ -1,6 +1,5 @@
 package mod.emt.legendgear.entity;
 
-import mod.emt.legendgear.init.LGItems;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.Entity;
@@ -9,7 +8,6 @@ import net.minecraft.entity.EntityTracker;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.projectile.EntityThrowable;
-import net.minecraft.init.Items;
 import net.minecraft.init.SoundEvents;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
@@ -39,20 +37,21 @@ public class LGEntityMagicBoomerang extends EntityThrowable implements IEntityAd
     private static final DataParameter<ItemStack> ITEM = EntityDataManager.createKey(LGEntityMagicBoomerang.class, DataSerializers.ITEM_STACK);
 
     public int thrownFromSlot;
+    private boolean launched;
     private int maxThrowTime;
+    private boolean multiPickup;
     private float speed;
     private int returnTime;
-    private ItemStack boomerangItem;
-    private Entity owner;
+    private ItemStack boomerangItem = ItemStack.EMPTY;
 
-    public LGEntityMagicBoomerang(World world, EntityLivingBase entity, ItemStack boomerangThrown, int maxThrowTime, float speed)
+    public LGEntityMagicBoomerang(World world, EntityLivingBase entity, ItemStack boomerangThrown, int maxThrowTime, float speed, boolean multiPickup)
     {
         super(world, entity);
         this.maxThrowTime = maxThrowTime;
         this.speed = speed;
         this.returnTime = maxThrowTime;
         this.boomerangItem = boomerangThrown;
-        this.owner = entity;
+        this.multiPickup = multiPickup;
         this.noClip = false;
         this.setItem(boomerangThrown);
     }
@@ -71,21 +70,22 @@ public class LGEntityMagicBoomerang extends EntityThrowable implements IEntityAd
     @Override
     public void readSpawnData(ByteBuf data)
     {
-        owner = world.getEntityByID(data.readInt());
+        Entity entity = world.getEntityByID(data.readInt());
 
-        if (owner instanceof EntityLivingBase)
+        if (entity instanceof EntityLivingBase)
         {
-            this.thrower = (EntityLivingBase) owner;
+            this.thrower = (EntityLivingBase) entity;
         }
     }
 
     @Override
     protected void entityInit()
     {
-        this.dataManager.register(ITEM, new ItemStack(LGItems.WIND_MEDALLION));
+        this.dataManager.register(ITEM, ItemStack.EMPTY);
     }
 
-    public void setItem(ItemStack stack) {
+    public void setItem(ItemStack stack)
+    {
         this.dataManager.set(ITEM, stack);
     }
 
@@ -99,21 +99,24 @@ public class LGEntityMagicBoomerang extends EntityThrowable implements IEntityAd
     {
         if (!world.isRemote)
         {
-            EntityPlayer thrower = null;
-            if (owner instanceof EntityPlayer) thrower = (EntityPlayer) owner;
-            if (thrower != null)
+            EntityPlayer thrower = getThrower() instanceof EntityPlayer ? (EntityPlayer) getThrower() : null;
+            if (thrower != null && thrower.isEntityAlive())
             {
-                if (thrower.capabilities.isCreativeMode)
+                if (!launched)
                 {
-                    ItemStack hand = thrower.inventory.mainInventory.get(thrower.inventory.currentItem);
-                    if (boomerangItem.isItemEqual(hand))
+                    launched = true;
+
+                    if (thrower.capabilities.isCreativeMode)
                     {
-                        thrower.inventory.mainInventory.set(thrower.inventory.currentItem, new ItemStack(Items.AIR));
+                        ItemStack stack = thrower.inventory.getStackInSlot(thrownFromSlot);
+                        if (boomerangItem.isItemEqual(stack))
+                        {
+                            thrower.inventory.setInventorySlotContents(thrownFromSlot, ItemStack.EMPTY);
+                        }
                     }
-                }
-                if (returnTime == maxThrowTime)
-                {
-                    thrower.swingArm(EnumHand.MAIN_HAND);
+
+                    int offhandSlot = thrower.inventory.mainInventory.size() + thrower.inventory.armorInventory.size();
+                    thrower.swingArm(thrownFromSlot == offhandSlot ? EnumHand.OFF_HAND : EnumHand.MAIN_HAND);
                     shoot(thrower, thrower.rotationPitch, thrower.rotationYaw, 0.0F, speed, 0.0F);
                 }
                 if (returnTime % 3 == 0)
@@ -134,16 +137,21 @@ public class LGEntityMagicBoomerang extends EntityThrowable implements IEntityAd
                     motionY = Math.sin(newPitch);
                     shoot(motionX, motionY, motionZ, speed, 0.0F);
                 }
+            } else
+            {
+                --returnTime;
             }
-            if (getRidingEntity() == null)
+            if (multiPickup || !isBeingRidden())
             {
                 List<Entity> entities = world.getEntitiesWithinAABBExcludingEntity(this, getEntityBoundingBox().grow(1.0D, 1.0D, 1.0D));
                 for (Entity e : entities)
                 {
-                    if (e instanceof EntityItem)
+                    if (e instanceof EntityItem && !e.isRiding() && !e.isDead)
                     {
-                        e.startRiding(this);
-                        break;
+                        if (e.startRiding(this))
+                        {
+                            break;
+                        }
                     }
                 }
             }
@@ -151,6 +159,7 @@ public class LGEntityMagicBoomerang extends EntityThrowable implements IEntityAd
             {
                 world.spawnEntity(new EntityItem(world, posX, posY, posZ, boomerangItem));
                 setDead();
+                return;
             }
         }
         else
@@ -172,26 +181,22 @@ public class LGEntityMagicBoomerang extends EntityThrowable implements IEntityAd
     @Override
     protected void onImpact(@NotNull RayTraceResult result)
     {
-        if (world.isRemote) return;
+        if (world.isRemote || isDead) return;
         if (result.typeOfHit == RayTraceResult.Type.ENTITY && result.entityHit instanceof EntityLivingBase)
         {
             if (result.entityHit == getThrower() && returnTime <= 0 && result.entityHit instanceof EntityPlayer)
             { //caught by thrower
                 EntityPlayer ep = (EntityPlayer) result.entityHit;
                 ItemStack crowdedItem = ep.inventory.getStackInSlot(thrownFromSlot);
-                ep.inventory.mainInventory.set(thrownFromSlot, boomerangItem);
-                boolean success = ep.inventory.addItemStackToInventory(crowdedItem);
-                if (!success)
+                ep.inventory.setInventorySlotContents(thrownFromSlot, boomerangItem);
+                if (!crowdedItem.isEmpty() && !ep.inventory.addItemStackToInventory(crowdedItem))
                 {
                     ep.dropItem(crowdedItem, true);
                 }
-                if (getRidingEntity() != null)
+                for (Entity passenger : getPassengers())
                 {
-                    Entity passenger = getRidingEntity();
-                    passenger.startRiding(this);
-                    passenger.posX = ep.posX;
-                    passenger.posY = ep.posY;
-                    passenger.posZ = ep.posZ;
+                    passenger.dismountRidingEntity();
+                    passenger.setPosition(ep.posX, ep.posY, ep.posZ);
                 }
                 if (!isDead)
                 {
@@ -222,9 +227,9 @@ public class LGEntityMagicBoomerang extends EntityThrowable implements IEntityAd
             boolean solid = blockState.getCollisionBoundingBox(world, blockPos) != null;
             if (blockState.getBlockHardness(world, blockPos) == 0.0F && (mat == Material.PLANTS || mat == Material.GLASS || mat == Material.VINE))
             {
-                if (blockState.getBlock() instanceof LGBlockMysticShrub)
+                if (blockState.getBlock() instanceof LGBlockMysticShrub && getThrower() instanceof EntityPlayer)
                 {
-                    blockState.getBlock().harvestBlock(world, (EntityPlayer) thrower, blockPos, blockState, null, boomerangItem);
+                    blockState.getBlock().harvestBlock(world, (EntityPlayer) getThrower(), blockPos, blockState, null, boomerangItem);
                     world.destroyBlock(blockPos, false);
                     world.setBlockState(blockPos, blockState.withProperty(LGBlockMysticShrub.TYPE, LGBlockMysticShrub.EnumType.CUT), 2);
                 }
@@ -247,10 +252,23 @@ public class LGEntityMagicBoomerang extends EntityThrowable implements IEntityAd
     }
 
     @Override
+    protected boolean canFitPassenger(@NotNull Entity passenger)
+    {
+        return passenger instanceof EntityItem && (multiPickup || !isBeingRidden());
+    }
+
+    @Override
     public void writeEntityToNBT(@NotNull NBTTagCompound tagCompound)
     {
         super.writeEntityToNBT(tagCompound);
         tagCompound.setTag("Item", boomerangItem.writeToNBT(new NBTTagCompound()));
+        tagCompound.setBoolean("Launched", launched);
+        tagCompound.setInteger("ThrownFromSlot", thrownFromSlot);
+        tagCompound.setInteger("MaxThrowTime", maxThrowTime);
+        tagCompound.setBoolean("MultiPickup", multiPickup);
+        tagCompound.setInteger("ReturnTime", returnTime);
+        tagCompound.setFloat("Speed", speed);
+        tagCompound.setBoolean("NoClip", noClip);
     }
 
     @Override
@@ -258,6 +276,14 @@ public class LGEntityMagicBoomerang extends EntityThrowable implements IEntityAd
     {
         super.readEntityFromNBT(tagCompound);
         boomerangItem = new ItemStack(tagCompound.getCompoundTag("Item"));
+        launched = tagCompound.getBoolean("Launched");
+        thrownFromSlot = tagCompound.getInteger("ThrownFromSlot");
+        maxThrowTime = tagCompound.getInteger("MaxThrowTime");
+        multiPickup = tagCompound.getBoolean("MultiPickup");
+        returnTime = tagCompound.getInteger("ReturnTime");
+        speed = tagCompound.getFloat("Speed");
+        noClip = tagCompound.getBoolean("NoClip");
+        setItem(boomerangItem);
     }
 
     private float updateRotationRadians(float par1, float par2, float par3)

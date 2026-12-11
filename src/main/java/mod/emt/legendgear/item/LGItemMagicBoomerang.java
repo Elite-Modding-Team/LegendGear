@@ -18,14 +18,16 @@ import java.util.List;
 import mod.emt.legendgear.entity.LGEntityMagicBoomerang;
 import mod.emt.legendgear.init.LGSoundEvents;
 import mod.emt.legendgear.util.TooltipHelper;
+import org.jetbrains.annotations.NotNull;
 
 public class LGItemMagicBoomerang extends Item
 {
     private final int maxThrowTime;
+    private final boolean multiPickup;
     private final float speed;
     private final Item repairItem;
 
-    public LGItemMagicBoomerang(int durability, int maxThrowTime, float speed, Item repairItem)
+    public LGItemMagicBoomerang(int durability, int maxThrowTime, float speed, Item repairItem, boolean multiPickup)
     {
         super();
         setMaxStackSize(1);
@@ -33,31 +35,37 @@ public class LGItemMagicBoomerang extends Item
         this.maxThrowTime = maxThrowTime;
         this.speed = speed;
         this.repairItem = repairItem;
+        this.multiPickup = multiPickup;
     }
 
     @Override
-    public ActionResult<ItemStack> onItemRightClick(World world, EntityPlayer player, EnumHand hand)
+    public @NotNull ActionResult<ItemStack> onItemRightClick(World world, EntityPlayer player, @NotNull EnumHand hand)
     {
+        ItemStack stack = player.getHeldItem(hand);
+
         if (!world.isRemote)
         {
-            LGEntityMagicBoomerang emb = new LGEntityMagicBoomerang(world, player, player.getHeldItem(hand).copy(), maxThrowTime, speed);
-            emb.thrownFromSlot = player.inventory.currentItem;
-            world.spawnEntity(emb);
+            LGEntityMagicBoomerang emb = new LGEntityMagicBoomerang(world, player, stack.copy(), maxThrowTime, speed, multiPickup);
+            emb.thrownFromSlot = hand == EnumHand.OFF_HAND ? player.inventory.mainInventory.size() + player.inventory.armorInventory.size() : player.inventory.currentItem;
+            if (!world.spawnEntity(emb))
+            {
+                return new ActionResult<>(EnumActionResult.FAIL, stack);
+            }
             world.playSound(null, player.getPosition(), LGSoundEvents.ENTITY_MAGIC_BOOMERANG_FLY.getSoundEvent(), SoundCategory.PLAYERS, 3.0F, 1.0F / (itemRand.nextFloat() * 0.4F + 0.8F));
-            player.getHeldItem(hand).setCount(0);
+            player.setHeldItem(hand, ItemStack.EMPTY);
         }
 
         return new ActionResult<>(EnumActionResult.SUCCESS, player.getHeldItem(hand));
     }
 
     @Override
-    public void addInformation(ItemStack stack, @Nullable World world, List<String> tooltip, ITooltipFlag flags)
+    public void addInformation(@NotNull ItemStack stack, @Nullable World world, @NotNull List<String> tooltip, @NotNull ITooltipFlag flags)
     {
         TooltipHelper.addWrappedTooltip(tooltip, TextFormatting.GRAY, I18n.format("tooltip.legendgear.magic_boomerang"));
     }
 
     @Override
-    public boolean getIsRepairable(ItemStack stack, ItemStack material)
+    public boolean getIsRepairable(@NotNull ItemStack stack, ItemStack material)
     {
         return material.getItem() == repairItem;
     }
