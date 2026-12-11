@@ -1,5 +1,6 @@
 package mod.emt.legendgear.event;
 
+import mod.emt.legendgear.init.LGSoundEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.client.gui.ScaledResolution;
@@ -24,29 +25,48 @@ public class LGSpottingScopeEvent
 {
     private static final ResourceLocation VIGNETTE_TEXTURE = new ResourceLocation("textures/misc/vignette.png");
     private static boolean smoothCameraReset;
+    private static boolean zoomedIn;
 
     @SubscribeEvent
     public static void scopeFOV(FOVUpdateEvent event)
     {
         Minecraft mc = Minecraft.getMinecraft();
         EntityPlayer player = event.getEntity();
-        if (player.isHandActive())
+
+        if (player != mc.player)
         {
-            ItemStack stack = player.getHeldItem(player.getActiveHand());
-            if (player.getItemInUseCount() != 0 && player.getItemInUseCount() < stack.getMaxItemUseDuration() - 5 && !stack.isEmpty() && stack.getItem() == LGItems.SPOTTING_SCOPE)
+            return;
+        }
+
+        if (isScopeActive(player))
+        {
+            event.setNewfov(event.getFov() * 0.15F);
+
+            if (!zoomedIn)
             {
-                event.setNewfov(event.getFov() * 0.15F);
-                if (!mc.gameSettings.smoothCamera)
-                {
-                    mc.gameSettings.smoothCamera = true;
-                    smoothCameraReset = true;
-                }
+                player.playSound(LGSoundEvents.ITEM_SPOTTING_SCOPE_ZOOM.getSoundEvent(), 1.0F, 1.0F);
+                zoomedIn = true;
+            }
+
+            if (!mc.gameSettings.smoothCamera)
+            {
+                mc.gameSettings.smoothCamera = true;
+                smoothCameraReset = true;
             }
         }
-        else if (smoothCameraReset)
+        else
         {
-            mc.gameSettings.smoothCamera = false;
-            smoothCameraReset = false;
+            if (zoomedIn)
+            {
+                player.playSound(LGSoundEvents.ITEM_SPOTTING_SCOPE_UNZOOM.getSoundEvent(), 1.0F, 1.0F);
+                zoomedIn = false;
+            }
+
+            if (smoothCameraReset)
+            {
+                mc.gameSettings.smoothCamera = false;
+                smoothCameraReset = false;
+            }
         }
     }
 
@@ -59,8 +79,7 @@ public class LGSpottingScopeEvent
         }
         Minecraft mc = Minecraft.getMinecraft();
         EntityPlayerSP player = mc.player;
-        ItemStack stack = player.getHeldItemMainhand();
-        if (player.getItemInUseCount() != 0 && player.getItemInUseCount() < stack.getMaxItemUseDuration() - 5 && !stack.isEmpty() && stack.getItem() == LGItems.SPOTTING_SCOPE)
+        if (isScopeActive(player))
         {
             ScaledResolution scaledResolution = new ScaledResolution(mc);
             int screenWidth = scaledResolution.getScaledWidth();
@@ -83,5 +102,16 @@ public class LGSpottingScopeEvent
             GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
             GlStateManager.tryBlendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
         }
+    }
+
+    private static boolean isScopeActive(EntityPlayer player)
+    {
+        if (player == null || !player.isHandActive())
+        {
+            return false;
+        }
+
+        ItemStack stack = player.getActiveItemStack();
+        return !stack.isEmpty() && stack.getItem() == LGItems.SPOTTING_SCOPE && player.getItemInUseCount() > 0 && player.getItemInUseCount() < stack.getMaxItemUseDuration() - 5;
     }
 }

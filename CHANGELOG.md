@@ -4,15 +4,20 @@
 - Added spell system [WIP].
 ---
 ## 1.2.4
+### Added
+- Added sounds for when zooming in and out with the Spotting Scope.
 ### Changed
 - Improved sprinting with the Whirlwind Boots on liquids, you will no longer randomly burn when sprinting on lava.
 - Mobs carried by the Titan Band will no longer damage the carrier.
+- Improved rainbow transition and added a fade out effect to the Spotting Scope's ping entity.
 ### Fixed
 - Fixed bomb flowers, clay urns, and sword pedestals connecting to fences and walls.
 - Fixed Whirlwind Boots sprinting speed being slower and inconsistent compared to the original LegendGear.
 - Fixed choppy boomerang animation.
 - Fixed mobs carried by the Titan Band being directly on top of the player's head rather than floating.
 - Fixed the position of the augment charging particles when moving.
+- Fixed Spotting Scope's vignette effect not working when equipped on the off-hand slot.
+- Fixed Spotting Scope's first person rotation when equipped on the off-hand slot.
 ---
 ## 1.2.3
 ### Added

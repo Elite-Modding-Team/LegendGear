@@ -1,5 +1,7 @@
 package mod.emt.legendgear.client.render;
 
+import net.minecraft.util.math.MathHelper;
+import org.jetbrains.annotations.NotNull;
 import org.lwjgl.opengl.GL11;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BufferBuilder;
@@ -29,79 +31,56 @@ public class LGRenderPing extends Render<LGEntityPing>
     @Override
     public void doRender(LGEntityPing entity, double x, double y, double z, float entityYaw, float partialTicks)
     {
+        float phase = (Minecraft.getSystemTime() % 1000L) / 1000.0F;
+        float fresh = Math.max((8.0F - (entity.age + partialTicks)) / 8.0F, 0.0F);
+        float fade = MathHelper.clamp(entity.energy * 0.01F, 0.0F, 1.0F);
+        float r = MathHelper.clamp(Rainbow.r(phase) + fresh, 0.0F, 1.0F);
+        float g = MathHelper.clamp(Rainbow.g(phase) + fresh, 0.0F, 1.0F);
+        float b = MathHelper.clamp(Rainbow.b(phase) + fresh, 0.0F, 1.0F);
+        float scale = calculateScale(entity, partialTicks);
+
         GlStateManager.pushMatrix();
         GlStateManager.translate(x, y + 1.0D, z);
-        GlStateManager.rotate(180 - Minecraft.getMinecraft().getRenderManager().playerViewY, 0.0F, 1.0F, 0.0F);
-        GlStateManager.rotate(-Minecraft.getMinecraft().getRenderManager().playerViewX, 1.0F, 0.0F, 0.0F);
+        GlStateManager.rotate(180.0F - renderManager.playerViewY, 0.0F, 1.0F, 0.0F);
+        GlStateManager.rotate(-renderManager.playerViewX, 1.0F, 0.0F, 0.0F);
         GlStateManager.disableDepth();
+        GlStateManager.depthMask(false);
         GlStateManager.enableBlend();
         GlStateManager.disableLighting();
         GlStateManager.blendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
         GlStateManager.alphaFunc(GL11.GL_GREATER, 0.0F);
 
         bindTexture(TEXTURE);
-        renderOuterRipple(entity, partialTicks);
-        renderInnerRipple(entity, partialTicks);
+
+        renderRipple(scale, r, g, b, fade);
+        renderRipple(scale * phase, g, b, r, fade * (1.0F - phase));
 
         GlStateManager.disableBlend();
         GlStateManager.enableLighting();
         GlStateManager.alphaFunc(GL11.GL_GREATER, 0.1F);
+        GlStateManager.blendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+        GlStateManager.depthMask(true);
         GlStateManager.enableDepth();
         GlStateManager.popMatrix();
     }
 
     @Override
-    protected ResourceLocation getEntityTexture(LGEntityPing entity)
+    protected ResourceLocation getEntityTexture(@NotNull LGEntityPing entity)
     {
         return TEXTURE;
     }
 
-    private void renderOuterRipple(LGEntityPing entity, float partialTicks)
+    private void renderRipple(float scale, float r, float g, float b, float alpha)
     {
-        float scale = calculateScale(entity, partialTicks);
         GlStateManager.pushMatrix();
         GlStateManager.scale(scale, scale, scale);
-
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder buffer = tessellator.getBuffer();
-
         buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX_COLOR);
-
-        float phase = (Minecraft.getSystemTime() % 1000L) / 1000.0F;
-        float r = Rainbow.r(phase);
-        float g = Rainbow.g(phase);
-        float b = Rainbow.b(phase);
-
-        buffer.pos(-0.5, -0.5, 0).tex(0, 0).color(r, g, b, 0.8F).endVertex();
-        buffer.pos(0.5, -0.5, 0).tex(1, 0).color(r, g, b, 0.8F).endVertex();
-        buffer.pos(0.5, 0.5, 0).tex(1, 1).color(r, g, b, 0.8F).endVertex();
-        buffer.pos(-0.5, 0.5, 0).tex(0, 1).color(r, g, b, 0.8F).endVertex();
-
-        tessellator.draw();
-        GlStateManager.popMatrix();
-    }
-
-    private void renderInnerRipple(LGEntityPing entity, float partialTicks)
-    {
-        float phase = (Minecraft.getSystemTime() % 1000L) / 1000.0F;
-        float innerScale = phase * calculateScale(entity, partialTicks);
-        GlStateManager.pushMatrix();
-        GlStateManager.scale(innerScale, innerScale, innerScale);
-
-        Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder buffer = tessellator.getBuffer();
-
-        buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX_COLOR);
-
-        float r = Rainbow.r(1 - phase);
-        float g = Rainbow.g(1 - phase);
-        float b = Rainbow.b(1 - phase);
-
-        buffer.pos(-0.5, -0.5, 0).tex(0, 0).color(r, g, b, 0.6F).endVertex();
-        buffer.pos(0.5, -0.5, 0).tex(1, 0).color(r, g, b, 0.6F).endVertex();
-        buffer.pos(0.5, 0.5, 0).tex(1, 1).color(r, g, b, 0.6F).endVertex();
-        buffer.pos(-0.5, 0.5, 0).tex(0, 1).color(r, g, b, 0.6F).endVertex();
-
+        buffer.pos(-0.5D, -0.5D, 0.0D).tex(0, 1).color(r, g, b, alpha).endVertex();
+        buffer.pos(0.5D, -0.5D, 0.0D).tex(1, 1).color(r, g, b, alpha).endVertex();
+        buffer.pos(0.5D, 0.5D, 0.0D).tex(1, 0).color(r, g, b, alpha).endVertex();
+        buffer.pos(-0.5D, 0.5D, 0.0D).tex(0, 0).color(r, g, b, alpha).endVertex();
         tessellator.draw();
         GlStateManager.popMatrix();
     }
