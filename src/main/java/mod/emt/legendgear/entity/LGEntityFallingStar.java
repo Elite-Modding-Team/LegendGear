@@ -22,6 +22,7 @@ import mod.emt.legendgear.client.particle.LGParticleHandler;
 import mod.emt.legendgear.config.LGConfig;
 import mod.emt.legendgear.init.LGItems;
 import mod.emt.legendgear.init.LGSoundEvents;
+import org.jetbrains.annotations.NotNull;
 
 public class LGEntityFallingStar extends Entity implements IEntityAdditionalSpawnData
 {
@@ -77,6 +78,13 @@ public class LGEntityFallingStar extends Entity implements IEntityAdditionalSpaw
         double oldX = this.posX;
         double oldY = this.posY;
         double oldZ = this.posZ;
+
+        if (this.impact)
+        {
+            this.motionX = 0.0D;
+            this.motionZ = 0.0D;
+        }
+
         this.motionY = -2.0D;
         this.move(MoverType.SELF, this.motionX, this.motionY, this.motionZ);
 
@@ -130,6 +138,11 @@ public class LGEntityFallingStar extends Entity implements IEntityAdditionalSpaw
     }
 
     @Override
+    public void applyEntityCollision(@NotNull Entity entity)
+    {
+    }
+
+    @Override
     public void onCollideWithPlayer(EntityPlayer player)
     {
         if (!this.world.isRemote && !this.isDead && player.inventory.addItemStackToInventory(new ItemStack(LGItems.STAR_PIECE, 1)))
@@ -152,6 +165,12 @@ public class LGEntityFallingStar extends Entity implements IEntityAdditionalSpaw
 
             this.setDead();
         }
+    }
+
+    @Override
+    public boolean isImmuneToExplosions()
+    {
+        return true;
     }
 
     @SideOnly(Side.CLIENT)

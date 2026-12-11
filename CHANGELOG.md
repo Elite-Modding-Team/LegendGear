@@ -27,6 +27,7 @@
 - Fixed boomerangs being duplicated when thrown from the off-hand slot while in Creative mode.
 - Fixed the positioning of particles emitted from Infused Star Piece, Magic Mirror, Magic Powder, Medallions, and Starbeam Torch.
 - Fixed Prismatic XP Orb render on third person mode.
+- Fixed Fallen Star sliding when an explosion occurs next to it.
 ---
 ## 1.2.3
 ### Added
