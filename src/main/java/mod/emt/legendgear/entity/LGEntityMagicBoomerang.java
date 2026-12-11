@@ -32,6 +32,7 @@ import java.util.List;
 import mod.emt.legendgear.block.LGBlockMysticShrub;
 import mod.emt.legendgear.config.LGConfig;
 import mod.emt.legendgear.init.LGSoundEvents;
+import org.jetbrains.annotations.NotNull;
 
 public class LGEntityMagicBoomerang extends EntityThrowable implements IEntityAdditionalSpawnData
 {
@@ -151,8 +152,6 @@ public class LGEntityMagicBoomerang extends EntityThrowable implements IEntityAd
                 world.spawnEntity(new EntityItem(world, posX, posY, posZ, boomerangItem));
                 setDead();
             }
-            rotationPitch = returnTime * 50;
-            prevRotationPitch = (returnTime + 1) * 50;
         }
         else
         {
@@ -171,7 +170,7 @@ public class LGEntityMagicBoomerang extends EntityThrowable implements IEntityAd
     }
 
     @Override
-    protected void onImpact(RayTraceResult result)
+    protected void onImpact(@NotNull RayTraceResult result)
     {
         if (world.isRemote) return;
         if (result.typeOfHit == RayTraceResult.Type.ENTITY && result.entityHit instanceof EntityLivingBase)
@@ -248,14 +247,14 @@ public class LGEntityMagicBoomerang extends EntityThrowable implements IEntityAd
     }
 
     @Override
-    public void writeEntityToNBT(NBTTagCompound tagCompound)
+    public void writeEntityToNBT(@NotNull NBTTagCompound tagCompound)
     {
         super.writeEntityToNBT(tagCompound);
         tagCompound.setTag("Item", boomerangItem.writeToNBT(new NBTTagCompound()));
     }
 
     @Override
-    public void readEntityFromNBT(NBTTagCompound tagCompound)
+    public void readEntityFromNBT(@NotNull NBTTagCompound tagCompound)
     {
         super.readEntityFromNBT(tagCompound);
         boomerangItem = new ItemStack(tagCompound.getCompoundTag("Item"));
