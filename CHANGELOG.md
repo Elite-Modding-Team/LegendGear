@@ -14,6 +14,7 @@
 - Magic Boomerangs can now pick up multiple items at a time, the Training Boomerang will still retain the old behavior.
 - Improved Ender Medallion's visuals.
 - Restored Aero Amulet's original particles, they will briefly show up each time the player is hit with an arrow.
+- Restored Magic Mirror's first person render (sword block) while it's being used.
 ### Fixed
 - Fixed bomb flowers, clay urns, and sword pedestals connecting to fences and walls.
 - Fixed Whirlwind Boots sprinting speed being slower and inconsistent compared to the original LegendGear.
