@@ -52,7 +52,7 @@ public class LGItemWhirlwindBoots extends ItemArmor
 
         if (player.isSprinting())
         {
-            player.moveRelative(0.0F, 0.0F, 0.3F, 0.15F);
+            player.moveRelative(player.moveStrafing, 0.0F, player.moveForward, player.onGround ? 0.13F : 0.026F);
             final int dashTicks = player.getEntityData().getInteger("dashTicks");
 
             if (!world.isRemote && world.rand.nextInt(99) == 0)

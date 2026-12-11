@@ -8,6 +8,7 @@
 - Improved sprinting with the Whirlwind Boots on liquids, you will no longer randomly burn when sprinting on lava.
 ### Fixed
 - Fixed bomb flowers, clay urns, and sword pedestals connecting to fences and walls.
+- Fixed Whirlwind Boots sprinting speed being slower and inconsistent compared to the original LegendGear.
 ---
 ## 1.2.3
 ### Added
