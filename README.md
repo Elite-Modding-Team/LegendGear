@@ -1,5 +1,7 @@
 # LegendGear Returns
 
+[![Requires MixinBooter](https://img.shields.io/badge/Requires-MixinBooter-BFC2EE.svg?labelColor=38354D&style=for-the-badge)](https://www.curseforge.com/minecraft/mc-mods/mixin-booter) [![Requires Expanded Events](https://img.shields.io/badge/Requires-Expanded%20Events-BFC2EE.svg?labelColor=38354D&style=for-the-badge)](https://www.curseforge.com/minecraft/mc-mods/expanded-events)
+
 ![LegendGear Returns Logo](docs/logo.png)
 
 **LegendGear Returns** is the 1.12.2 port of LegendGear by NMcCoy, it combines the content from both [LegendGear 1 (1.5.2)](https://www.minecraftforum.net/forums/mapping-and-modding-java-edition/minecraft-mods/1287725-legendgear-items-and-more-drawing-inspiration-from) and [LegendGear 2 (1.7.10)](https://www.minecraftforum.net/forums/mapping-and-modding-java-edition/minecraft-mods/2198530-legendgear-2-version-2-b-2-1-updated-3-9-2015). Our port represents the best of both versions!
