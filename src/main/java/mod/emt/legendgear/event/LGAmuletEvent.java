@@ -1,5 +1,7 @@
 package mod.emt.legendgear.event;
 
+import mod.emt.legendgear.network.LGPacketAeroActivation;
+import mod.emt.legendgear.network.LGPacketHandler;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -26,12 +28,13 @@ import mod.emt.legendgear.init.LGSoundEvents;
 import mod.emt.legendgear.item.LGItemAeroAmulet;
 import mod.emt.legendgear.item.LGItemGeoAmulet;
 import mod.emt.legendgear.item.LGItemPyroAmulet;
+import net.minecraftforge.fml.common.network.NetworkRegistry;
 
 @Mod.EventBusSubscriber(modid = LegendGear.MOD_ID)
 public class LGAmuletEvent
 {
-    private static final String AERO_PARTICLE_TIMER = "LGAeroParticleTimer";
-    private static final int AERO_PARTICLE_DURATION = 120;
+    public static final String AERO_PARTICLE_TIMER = "LGAeroParticleTimer";
+    public static final int AERO_PARTICLE_DURATION = 120;
     private static final int AERO_PARTICLE_FADE = 30;
 
     @SubscribeEvent
@@ -71,11 +74,8 @@ public class LGAmuletEvent
                         arrow.setDamage(power * 1.5D);
                         arrow.setIsCritical(true);
                         world.playSound(null, arrow.getPosition(), LGSoundEvents.ITEM_AMULET_REPEL.getSoundEvent(), SoundCategory.PLAYERS, 1.0F, 0.8F + world.rand.nextFloat() * 0.4F);
-                    }
-                    else
-                    {
-                        player.getEntityData().setInteger(AERO_PARTICLE_TIMER, AERO_PARTICLE_DURATION);
-                        LGParticleHandler.spawnMagicScrambleFX(player.world, arrow.posX, arrow.posY - 0.5D, arrow.posZ, arrow.motionX * 0.2D, arrow.motionY * 0.2D, arrow.motionZ * 0.2D, 6.0F);
+                        LGPacketHandler.INSTANCE.sendToAllAround(new LGPacketAeroActivation(player.getEntityId(), arrow.posX, arrow.posY, arrow.posZ, arrow.motionX, arrow.motionY, arrow.motionZ),
+                                new NetworkRegistry.TargetPoint(world.provider.getDimension(), player.posX, player.posY, player.posZ, 64.0D));
                     }
                     event.setCanceled(true);
                 }
@@ -99,7 +99,7 @@ public class LGAmuletEvent
         }
 
         double fade = Math.min(timer / (double) AERO_PARTICLE_FADE, 1.0D);
-        int count = player.ticksExisted;
+        int count = -player.ticksExisted;
 
         for (int j = 0; j < 3; j++)
         {

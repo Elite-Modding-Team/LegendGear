@@ -1,10 +1,14 @@
 package mod.emt.legendgear.network;
 
+import mod.emt.legendgear.client.particle.LGParticleHandler;
+import mod.emt.legendgear.event.LGAmuletEvent;
 import mod.emt.legendgear.init.LGItems;
 import mod.emt.legendgear.init.LGSoundEvents;
 import mod.emt.legendgear.util.MedallionAugmentHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityPlayerSP;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.SoundEvents;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumParticleTypes;
@@ -18,6 +22,29 @@ import java.util.Random;
 @SideOnly(Side.CLIENT)
 public class LGClientPacketHandler {
     private static final Random RAND = new Random();
+
+    public static void handleAeroActivation(LGPacketAeroActivation packet)
+    {
+        Minecraft.getMinecraft().addScheduledTask(() ->
+        {
+            Minecraft mc = Minecraft.getMinecraft();
+
+            if (mc.world == null || mc.player == null)
+            {
+                return;
+            }
+
+            Entity entity = mc.world.getEntityByID(packet.getPlayerId());
+
+            if (entity instanceof EntityPlayer)
+            {
+                EntityPlayer player = (EntityPlayer) entity;
+                player.getEntityData().setInteger(LGAmuletEvent.AERO_PARTICLE_TIMER, LGAmuletEvent.AERO_PARTICLE_DURATION);
+            }
+
+            LGParticleHandler.spawnMagicScrambleFX(mc.world, packet.getX(), packet.getY() - 0.5D, packet.getZ(), packet.getMotionX() * 0.2D, packet.getMotionY() * 0.2D, packet.getMotionZ() * 0.2D, 6.0F);
+        });
+    }
 
     public static void handleEnderBeam(PacketEnderBeam packet)
     {
