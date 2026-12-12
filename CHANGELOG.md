@@ -1,9 +1,11 @@
 # LegendGear Returns Changelog (1.2.0+)
-## 1.3.0
+## 1.4.0
 ### Added
 - Added spell system [WIP].
 ---
-## 1.2.4
+## 1.3.0
+### Update Notes
+Expanded Events and MixinBooter 10.7+ are now required for this mod to run.
 ### Added
 - Added sounds for when zooming in and out with the Spotting Scope.
 - Added a new animation when getting revived by the Phoenix Feather or Phoenix Charm.
