@@ -28,6 +28,7 @@
 - Fixed the positioning of particles emitted from Infused Star Piece, Magic Mirror, Magic Powder, Medallions, and Starbeam Torch.
 - Fixed Prismatic XP Orb render on third person mode.
 - Fixed Fallen Star sliding when an explosion occurs next to it.
+- Fixed broken rainbow transition on starbeam torch grind rails.
 ---
 ## 1.2.3
 ### Added

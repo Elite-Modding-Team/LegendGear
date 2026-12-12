@@ -1,5 +1,7 @@
 package mod.emt.legendgear.client.render;
 
+import net.minecraft.client.Minecraft;
+import org.jetbrains.annotations.NotNull;
 import org.lwjgl.opengl.GL11;
 import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.GlStateManager;
@@ -26,7 +28,7 @@ public class LGRenderGrindRail extends Render<LGEntityGrindRail>
     @Override
     public void doRender(LGEntityGrindRail entity, double x, double y, double z, float entityYaw, float partialTicks)
     {
-        float time = (System.currentTimeMillis() % 1000000.0F) / 50F;
+        float time = (float) (Minecraft.getSystemTime() % 1000000L) / 50.0F;
         float var27 = time * 0.4F;
         float r = (MathHelper.sin(var27 + 0.0F) + 1.0F) * 0.5F;
         float g = (MathHelper.sin(var27 + 2.1F) + 1.0F) * 0.5F;
@@ -62,7 +64,7 @@ public class LGRenderGrindRail extends Render<LGEntityGrindRail>
     }
 
     @Override
-    protected ResourceLocation getEntityTexture(LGEntityGrindRail entity)
+    protected ResourceLocation getEntityTexture(@NotNull LGEntityGrindRail entity)
     {
         return null;
     }
