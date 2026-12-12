@@ -2,18 +2,15 @@ package mod.emt.legendgear.event;
 
 import mod.emt.legendgear.network.LGPacketAeroActivation;
 import mod.emt.legendgear.network.LGPacketHandler;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.entity.projectile.EntityArrow;
 import net.minecraft.init.SoundEvents;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.play.server.SPacketEntityVelocity;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.SoundCategory;
-import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
-import net.minecraftforge.event.entity.living.LivingAttackEvent;
+import net.minecraft.world.WorldServer;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
@@ -38,48 +35,73 @@ public class LGAmuletEvent
     private static final int AERO_PARTICLE_FADE = 30;
 
     @SubscribeEvent
-    public static void onAmuletEffectAttack(LivingAttackEvent event)
+    public static void onAeroAmuletTick(TickEvent.PlayerTickEvent event)
     {
-        if (event.getEntityLiving() instanceof EntityPlayer)
+        EntityPlayer player = event.player;
+        World world = player.world;
+
+        if (event.phase != TickEvent.Phase.END || world.isRemote || !player.isEntityAlive())
         {
-            DamageSource source = event.getSource();
-            EntityPlayer player = (EntityPlayer) event.getEntityLiving();
-            World world = player.getEntityWorld();
-            BaublesInventoryWrapper inv = new BaublesInventoryWrapper(player.getCapability(BaublesCapabilities.CAPABILITY_BAUBLES, null));
-            ItemStack stack = inv.getStackInSlot(0);
-            if (stack.getItem() instanceof LGItemAeroAmulet && source.isProjectile())
+            return;
+        }
+
+        if (!player.hasCapability(BaublesCapabilities.CAPABILITY_BAUBLES, null))
+        {
+            return;
+        }
+
+        BaublesInventoryWrapper inv = new BaublesInventoryWrapper(player.getCapability(BaublesCapabilities.CAPABILITY_BAUBLES, null));
+        ItemStack stack = inv.getStackInSlot(0);
+        if (!(stack.getItem() instanceof LGItemAeroAmulet))
+        {
+            return;
+        }
+
+        for (EntityArrow arrow : world.getEntitiesWithinAABB(EntityArrow.class, player.getEntityBoundingBox().grow(2.0D)))
+        {
+            if (stack.isEmpty())
             {
-                Entity projectile = source.getImmediateSource();
-                if (projectile instanceof EntityArrow)
-                {
-                    EntityArrow arrow = (EntityArrow) projectile;
-                    if (!world.isRemote)
-                    {
-                        Vec3d look = player.getLookVec();
-                        double speed = arrow.motionX * arrow.motionX + arrow.motionY * arrow.motionY + arrow.motionZ * arrow.motionZ;
-                        speed = Math.sqrt(speed);
-                        speed *= 0.1F;
-                        arrow.motionX = look.x * speed;
-                        arrow.motionY = look.y * speed;
-                        arrow.motionZ = look.z * speed;
-                        arrow.rotationYaw = (float) (Math.atan2(arrow.motionX, arrow.motionZ) * 180.0D / Math.PI);
-                        arrow.rotationPitch = (float) (Math.atan2(arrow.motionY, speed) * 180.0D / Math.PI);
-                        if (player instanceof EntityPlayerMP) ((EntityPlayerMP) player).connection.sendPacket(new SPacketEntityVelocity(arrow));
-                        arrow.shootingEntity = player;
-                        arrow.motionX /= -0.10000000149011612D;
-                        arrow.motionY /= -0.10000000149011612D;
-                        arrow.motionZ /= -0.10000000149011612D;
-                        double power = arrow.getDamage();
-                        stack.damageItem((int) power, player);
-                        arrow.setDamage(power * 1.5D);
-                        arrow.setIsCritical(true);
-                        world.playSound(null, arrow.getPosition(), LGSoundEvents.ITEM_AMULET_REPEL.getSoundEvent(), SoundCategory.PLAYERS, 1.0F, 0.8F + world.rand.nextFloat() * 0.4F);
-                        LGPacketHandler.INSTANCE.sendToAllAround(new LGPacketAeroActivation(player.getEntityId(), arrow.posX, arrow.posY, arrow.posZ, arrow.motionX, arrow.motionY, arrow.motionZ),
-                                new NetworkRegistry.TargetPoint(world.provider.getDimension(), player.posX, player.posY, player.posZ, 64.0D));
-                    }
-                    event.setCanceled(true);
-                }
+                break;
             }
+
+            if (arrow.isDead || arrow.shootingEntity == player)
+            {
+                continue;
+            }
+
+            double dx = arrow.posX - arrow.prevPosX;
+            double dy = arrow.posY - arrow.prevPosY;
+            double dz = arrow.posZ - arrow.prevPosZ;
+            if (dx * dx + dy * dy + dz * dz <= 0.01D)
+            {
+                continue;
+            }
+
+            arrow.motionX *= -1.0D;
+            arrow.motionY *= -1.0D;
+            arrow.motionZ *= -1.0D;
+
+            double horizontalSpeed = Math.sqrt(arrow.motionX * arrow.motionX + arrow.motionZ * arrow.motionZ);
+
+            arrow.rotationYaw = (float) Math.toDegrees(Math.atan2(arrow.motionX, arrow.motionZ));
+            arrow.rotationPitch = (float) Math.toDegrees(Math.atan2(arrow.motionY, horizontalSpeed));
+            arrow.prevRotationYaw = arrow.rotationYaw;
+            arrow.prevRotationPitch = arrow.rotationPitch;
+            arrow.shootingEntity = player;
+            arrow.velocityChanged = true;
+
+            if (world instanceof WorldServer)
+            {
+                ((WorldServer) world).getEntityTracker().sendToTracking(arrow, new SPacketEntityVelocity(arrow));
+            }
+
+            double power = arrow.getDamage();
+            stack.damageItem((int) power, player);
+            arrow.setDamage(power * 1.5D);
+            arrow.setIsCritical(true);
+            world.playSound(null, arrow.getPosition(), LGSoundEvents.ITEM_AMULET_REPEL.getSoundEvent(), SoundCategory.PLAYERS, 1.0F, 0.8F + world.rand.nextFloat() * 0.4F);
+            LGPacketHandler.INSTANCE.sendToAllAround(new LGPacketAeroActivation(player.getEntityId(), arrow.posX, arrow.posY, arrow.posZ, arrow.motionX, arrow.motionY, arrow.motionZ),
+                    new NetworkRegistry.TargetPoint(world.provider.getDimension(), player.posX, player.posY, player.posZ, 64.0D));
         }
     }
 
