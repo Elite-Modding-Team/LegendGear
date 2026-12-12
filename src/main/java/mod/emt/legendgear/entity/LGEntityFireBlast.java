@@ -132,7 +132,7 @@ public class LGEntityFireBlast extends Entity implements IEntityAdditionalSpawnD
                 {
                     double ox = Math.cos(theta) * r;
                     double oz = Math.sin(theta) * r;
-                    LGParticleHandler.spawnFireSwirlFX(world, posX + ox, posY - 0.5D, posZ + oz, 0.0D, 0.05D, 0.0D, 3.0F);
+                    LGParticleHandler.spawnFireSwirlFX(world, posX + ox, posY, posZ + oz, 0.0D, 0.05D, 0.0D, 3.0F);
                     theta += 2.0943951023931953D;
                 }
             }
@@ -140,7 +140,7 @@ public class LGEntityFireBlast extends Entity implements IEntityAdditionalSpawnD
             {
                 for (int i = 0; i < 5; i++)
                 {
-                    LGParticleHandler.spawnFireSwirlFX(world, posX + world.rand.nextGaussian() * LGEntityFireBlast.DETONATION_RADIUS * 0.5D, posY - 0.5D, posZ + world.rand.nextGaussian() * LGEntityFireBlast.DETONATION_RADIUS * 0.5D, 0.0D, 0.5D, 0.0D, 10.0F);
+                    LGParticleHandler.spawnFireSwirlFX(world, posX + world.rand.nextGaussian() * DETONATION_RADIUS * 0.5D, posY, posZ + world.rand.nextGaussian() * DETONATION_RADIUS * 0.5D, 0.0D, 0.5D, 0.0D, 10.0F);
                     world.spawnParticle(EnumParticleTypes.LAVA, posX + world.rand.nextGaussian() * LGEntityFireBlast.DETONATION_RADIUS * 0.5D, posY, posZ + world.rand.nextGaussian() * LGEntityFireBlast.DETONATION_RADIUS * 0.5D, 0.0D, 0.5D, 0.0D);
                 }
             }
