@@ -5,6 +5,7 @@ import javax.annotation.Nonnull;
 import com.google.common.base.Preconditions;
 import mod.emt.legendgear.augment.*;
 import mod.emt.legendgear.item.LGItemBombBag;
+import mod.emt.legendgear.item.LGItemQuiver;
 import mod.emt.legendgear.recipe.RecipeAmmoEmptying;
 import mod.emt.legendgear.recipe.RecipeAmmoFilling;
 import mod.emt.legendgear.recipe.RecipeMedallionAugment;
@@ -15,6 +16,7 @@ import net.minecraft.enchantment.Enchantment;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EnumCreatureType;
 import net.minecraft.entity.item.EntityXPOrb;
+import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.IRecipe;
@@ -179,6 +181,8 @@ public class LGRegistry
 
         registry.register(setup(new RecipeAmmoEmptying(LGItems.BOMB_BAG, LGItems.BOMB), "bomb_bag_emptying"));
         registry.register(setup(new RecipeAmmoFilling(LGItems.BOMB_BAG, LGItems.BOMB, LGItemBombBag::getCapacity), "bomb_bag_filling"));
+        registry.register(setup(new RecipeAmmoEmptying(LGItems.QUIVER, Items.ARROW), "quiver_emptying"));
+        registry.register(setup(new RecipeAmmoFilling(LGItems.QUIVER, Items.ARROW, LGItemQuiver::getCapacity), "quiver_filling"));
         registry.register(new RecipeMedallionAugment(LegendGear.MOD_ID));
     }
 

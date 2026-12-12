@@ -4,9 +4,9 @@ import javax.annotation.Nullable;
 
 import net.minecraft.client.resources.I18n;
 import net.minecraft.client.util.ITooltipFlag;
+import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Items;
-import net.minecraft.init.SoundEvents;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ActionResult;
@@ -17,8 +17,10 @@ import net.minecraft.util.text.TextFormatting;
 import net.minecraft.world.World;
 
 import java.util.List;
+
 import mod.emt.legendgear.config.LGConfig;
 import mod.emt.legendgear.util.TooltipHelper;
+import org.jetbrains.annotations.NotNull;
 
 public class LGItemQuiver extends Item
 {
@@ -26,65 +28,112 @@ public class LGItemQuiver extends Item
     {
         super();
         setMaxStackSize(1);
-        setMaxDamage(LGConfig.GENERAL_SETTINGS.quiverCapacity);
+        setMaxDamage(0);
+        setHasSubtypes(true);
+    }
+
+    public static int getCapacity()
+    {
+        return LGConfig.GENERAL_SETTINGS.quiverCapacity;
+    }
+
+    public static int getArrowCount(ItemStack stack)
+    {
+        return Math.max(0, Math.min(stack.getMetadata(), getCapacity()));
+    }
+
+    public static void setArrowCount(ItemStack stack, int count)
+    {
+        stack.setItemDamage(Math.max(0, Math.min(count, getCapacity())));
     }
 
     @Override
-    public ActionResult<ItemStack> onItemRightClick(World world, EntityPlayer player, EnumHand hand)
+    public int getMetadata(int damage)
+    {
+        return damage;
+    }
+
+    @SuppressWarnings("deprecation")
+    @Override
+    public @NotNull ActionResult<ItemStack> onItemRightClick(World world, EntityPlayer player, @NotNull EnumHand hand)
     {
         ItemStack quiverStack = player.getHeldItem(hand);
-        if (player.isSneaking())
+
+        if (world.isRemote)
         {
-            int damage = quiverStack.getItemDamage();
-            if (damage < quiverStack.getMaxDamage())
-            {
-                if (!player.capabilities.isCreativeMode)
-                {
-                    quiverStack.setItemDamage(damage + 1);
-                    quiverStack.setAnimationsToGo(5);
-                }
-                player.inventory.addItemStackToInventory(new ItemStack(Items.ARROW));
-                player.playSound(SoundEvents.ENTITY_IRONGOLEM_ATTACK, 0.4F, 0.9F + (player.getRNG().nextFloat() / 2));
-                player.playSound(SoundEvents.ITEM_FLINTANDSTEEL_USE, 0.4F, 0.1F + (player.getRNG().nextFloat() / 2));
-                return new ActionResult<>(EnumActionResult.SUCCESS, quiverStack);
-            }
+            return new ActionResult<>(EnumActionResult.SUCCESS, quiverStack);
         }
-        else
+
+        int count = getArrowCount(quiverStack);
+        if (!player.isSneaking())
         {
-            if (quiverStack.getItemDamage() <= 0)
+            int space = getCapacity() - count;
+
+            if (space <= 0)
             {
-                quiverStack.setItemDamage(0);
                 return new ActionResult<>(EnumActionResult.PASS, quiverStack);
             }
-            NonNullList<ItemStack> inv = player.inventory.mainInventory;
-            for (ItemStack stack : inv)
+
+            NonNullList<ItemStack> inventory = player.inventory.mainInventory;
+            for (int i = 0; i < inventory.size(); i++)
             {
-                if (stack.getItem() == Items.ARROW)
+                ItemStack stack = inventory.get(i);
+                if (!stack.isEmpty() && stack.getItem() == Items.ARROW)
                 {
-                    quiverStack.setItemDamage(quiverStack.getItemDamage() - 1);
-                    quiverStack.setAnimationsToGo(5);
-                    if (!player.capabilities.isCreativeMode)
+                    int amount = Math.min(stack.getCount(), space);
+
+                    setArrowCount(quiverStack, count + amount);
+                    stack.shrink(amount);
+
+                    if (stack.isEmpty())
                     {
-                        stack.setCount(stack.getCount() - 1);
-                        stack.setAnimationsToGo(5);
+                        inventory.set(i, ItemStack.EMPTY);
                     }
-                    player.playSound(SoundEvents.ENTITY_ITEM_PICKUP, 0.2F, 0.4F);
+
+                    quiverStack.setAnimationsToGo(5);
+                    player.inventory.markDirty();
+
                     return new ActionResult<>(EnumActionResult.SUCCESS, quiverStack);
                 }
             }
         }
+        else
+        {
+            int amount = Math.min(count, Items.ARROW.getItemStackLimit());
+            if (amount > 0)
+            {
+                ItemStack arrows = new ItemStack(Items.ARROW, amount);
+                player.inventory.addItemStackToInventory(arrows);
+                int inserted = amount - arrows.getCount();
+
+                if (inserted > 0)
+                {
+                    setArrowCount(quiverStack, count - inserted);
+                    quiverStack.setAnimationsToGo(5);
+                    player.inventory.markDirty();
+                    return new ActionResult<>(EnumActionResult.SUCCESS, quiverStack);
+                }
+            }
+        }
+
         return new ActionResult<>(EnumActionResult.PASS, quiverStack);
     }
 
     @Override
-    public void addInformation(ItemStack stack, @Nullable World world, List<String> tooltip, ITooltipFlag flag)
+    public void addInformation(@NotNull ItemStack stack, @Nullable World world, @NotNull List<String> tooltip, @NotNull ITooltipFlag flag)
     {
         TooltipHelper.addWrappedTooltip(tooltip, TextFormatting.GRAY, I18n.format("tooltip.legendgear.quiver"));
-        tooltip.add(I18n.format(""));
+        tooltip.add("");
+        tooltip.add(I18n.format("tooltip.legendgear.arrows") + ": " + getArrowCount(stack) + " / " + getCapacity());
+    }
 
-        if (stack.getItemDamage() <= stack.getMaxDamage())
+    @Override
+    public void getSubItems(@NotNull CreativeTabs tab, @NotNull NonNullList<ItemStack> items)
+    {
+        if (isInCreativeTab(tab))
         {
-            tooltip.add(I18n.format("tooltip.legendgear.arrows") + ": " + (stack.getMaxDamage() - stack.getItemDamage()) + " / " + stack.getMaxDamage());
+            items.add(new ItemStack(this, 1, 0));
+            items.add(new ItemStack(this, 1, getCapacity()));
         }
     }
 }

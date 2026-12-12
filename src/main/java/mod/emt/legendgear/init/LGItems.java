@@ -213,7 +213,7 @@ public class LGItems
                     ModelLoader.setCustomModelResourceLocation(item, 4, new ModelResourceLocation("legendgear:obsidian_dungeon_key", "inventory"));
                     ModelLoader.setCustomModelResourceLocation(item, 5, new ModelResourceLocation("legendgear:boss_dungeon_key", "inventory"));
                 }
-                else if (item == BOMB_BAG)
+                else if (item == BOMB_BAG || item == QUIVER)
                 {
                     ModelResourceLocation location = new ModelResourceLocation(item.getRegistryName(), "inventory");
                     ModelLoader.setCustomMeshDefinition(item, stack -> location);

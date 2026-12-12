@@ -3,6 +3,7 @@ package mod.emt.legendgear.init;
 import mod.emt.legendgear.LegendGear;
 import mod.emt.legendgear.client.model.LGDigitItemModel;
 import mod.emt.legendgear.item.LGItemBombBag;
+import mod.emt.legendgear.item.LGItemQuiver;
 import net.minecraft.client.renderer.block.model.IBakedModel;
 import net.minecraft.client.renderer.block.model.ModelResourceLocation;
 import net.minecraft.item.Item;
@@ -23,6 +24,7 @@ public class LGItemModels
     public static void onModelBake(ModelBakeEvent event)
     {
         registerDigitModel(event, LGItems.BOMB_BAG, "items/bomb_bag", LGItemBombBag::getBombCount, true);
+        registerDigitModel(event, LGItems.QUIVER, "items/quiver", LGItemQuiver::getArrowCount, true);
     }
 
     private static void registerDigitModel(ModelBakeEvent event, Item item, String texture, ToIntFunction<ItemStack> countFunction, boolean guiOnly)
