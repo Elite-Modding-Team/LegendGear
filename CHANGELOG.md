@@ -7,6 +7,8 @@
 ### Added
 - Added sounds for when zooming in and out with the Spotting Scope.
 - Added a new animation when getting revived by the Phoenix Feather or Phoenix Charm.
+- Added recipes for filling and emptying Bomb Bags and Quivers.
+- Added a config option to disable Bomb Bag and Quiver fill recipes.
 ### Changed
 - Improved sprinting with the Whirlwind Boots on liquids, you will no longer randomly burn when sprinting on lava.
 - Mobs carried by the Titan Band will no longer damage the carrier.
@@ -16,6 +18,9 @@
 - Restored Aero Amulet's original particles, they will briefly show up each time the player is hit with an arrow.
 - Restored Aero Amulet's original arrow reflection ability.
 - Restored Magic Mirror's first person render (sword block) while it's being used.
+- Ported original Bomb Bag behavior, this means it will no longer utilize durability for the amount of bombs it has.
+- Bomb Bags and Quivers will now show a number on their inventory icons indicating the amount they have stored.
+- Restored the original bomb arrows, they will also no longer be set on fire.
 ### Fixed
 - Fixed bomb flowers, clay urns, and sword pedestals connecting to fences and walls.
 - Fixed Whirlwind Boots sprinting speed being slower and inconsistent compared to the original LegendGear.

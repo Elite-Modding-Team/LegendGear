@@ -1,5 +1,7 @@
 package mod.emt.legendgear.client.render;
 
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.projectile.EntityArrow;
 import org.lwjgl.opengl.GL11;
 import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.GlStateManager;
@@ -26,13 +28,17 @@ public class LGRenderBomb extends Render<LGEntityBomb>
     @Override
     public void doRender(LGEntityBomb entity, double x, double y, double z, float entityYaw, float partialTicks)
     {
-        GlStateManager.pushMatrix();
-        GlStateManager.translate((float) x, (float) y + 0.1F, (float) z);
+        Entity riding = entity.getRidingEntity();
 
-        if (entity.getRidingEntity() != null)
+        if (riding instanceof EntityArrow)
         {
-            GlStateManager.translate(0.0F, -0.6F, 0.0F);
+            x += (riding.lastTickPosX - entity.lastTickPosX) * (1.0D - partialTicks) + (riding.posX - entity.posX) * partialTicks;
+            y += (riding.lastTickPosY - entity.lastTickPosY) * (1.0D - partialTicks) + (riding.posY - entity.posY) * partialTicks;
+            z += (riding.lastTickPosZ - entity.lastTickPosZ) * (1.0D - partialTicks) + (riding.posZ - entity.posZ) * partialTicks;
         }
+
+        GlStateManager.pushMatrix();
+        GlStateManager.translate((float) x, (float) y + (riding instanceof EntityArrow ? 0.0F : 0.1F), (float) z);
 
         if (entity.fuse > 10)
         {
@@ -50,7 +56,7 @@ public class LGRenderBomb extends Render<LGEntityBomb>
 
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder buffer = tessellator.getBuffer();
-        this.drawBomb(tessellator, buffer);
+        this.drawBomb(tessellator, buffer, riding instanceof EntityArrow);
 
         GlStateManager.popMatrix();
     }
@@ -62,15 +68,13 @@ public class LGRenderBomb extends Render<LGEntityBomb>
         return pulsePhase == 0 ? REGULAR_TEXTURE : FLASH_TEXTURE;
     }
 
-    private void drawBomb(Tessellator tessellator, BufferBuilder buffer)
+    private void drawBomb(Tessellator tessellator, BufferBuilder buffer, boolean mounted)
     {
         float scale = 1.0F;
         float halfWidth = 0.5F;
-        float halfHeight = 0.25F;
-
+        float halfHeight = mounted ? 0.5F : 0.25F;
         GlStateManager.rotate(180.0F - this.renderManager.playerViewY, 0.0F, 1.0F, 0.0F);
         GlStateManager.rotate(-this.renderManager.playerViewX, 1.0F, 0.0F, 0.0F);
-
         buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX_NORMAL);
         buffer.pos(0.0F - halfWidth, 0.0F - halfHeight, 0.0).tex(0, 1).normal(0.0F, 1.0F, 0.0F).endVertex();
         buffer.pos(scale - halfWidth, 0.0F - halfHeight, 0.0).tex(1, 1).normal(0.0F, 1.0F, 0.0F).endVertex();

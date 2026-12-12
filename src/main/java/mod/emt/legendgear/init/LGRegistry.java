@@ -4,6 +4,9 @@ import javax.annotation.Nonnull;
 
 import com.google.common.base.Preconditions;
 import mod.emt.legendgear.augment.*;
+import mod.emt.legendgear.item.LGItemBombBag;
+import mod.emt.legendgear.recipe.RecipeAmmoEmptying;
+import mod.emt.legendgear.recipe.RecipeAmmoFilling;
 import mod.emt.legendgear.recipe.RecipeMedallionAugment;
 import mod.emt.legendgear.tileentity.*;
 import net.minecraft.block.Block;
@@ -174,7 +177,9 @@ public class LGRegistry
         GameRegistry.addSmelting(new ItemStack(LGBlocks.RED_STARRY_SAND), new ItemStack(LGItems.STARGLASS_INGOT), 1.0F);
         GameRegistry.addSmelting(new ItemStack(LGBlocks.STARRY_SAND), new ItemStack(LGItems.STARGLASS_INGOT), 1.0F);
 
-        event.getRegistry().register(new RecipeMedallionAugment(LegendGear.MOD_ID));
+        registry.register(setup(new RecipeAmmoEmptying(LGItems.BOMB_BAG, LGItems.BOMB), "bomb_bag_emptying"));
+        registry.register(setup(new RecipeAmmoFilling(LGItems.BOMB_BAG, LGItems.BOMB, LGItemBombBag::getCapacity), "bomb_bag_filling"));
+        registry.register(new RecipeMedallionAugment(LegendGear.MOD_ID));
     }
 
     @SubscribeEvent

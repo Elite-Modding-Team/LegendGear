@@ -15,6 +15,7 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import mod.emt.legendgear.LegendGear;
 import mod.emt.legendgear.entity.LGEntityBomb;
 import mod.emt.legendgear.init.LGItems;
+import mod.emt.legendgear.item.LGItemBombBag;
 
 @Mod.EventBusSubscriber(modid = LegendGear.MOD_ID)
 public class LGBombEvent
@@ -24,18 +25,45 @@ public class LGBombEvent
     {
         ItemStack stack = event.getItem().getItem();
         if (stack.getItem() != LGItems.BOMB) return;
+
         EntityPlayer player = event.getEntityPlayer();
-        int bombCount = stack.getCount();
-        ItemStack bag = findNonFullBombBag(event.getEntityPlayer());
-        if (!bag.isEmpty())
+        if (player.world.isRemote) return;
+
+        boolean collected = false;
+
+        while (!stack.isEmpty())
         {
-            int bombCountBag = Math.max(bag.getItemDamage() - bombCount, 0);
-            int bombCountItem = Math.max(bombCount - bag.getItemDamage(), 0);
-            bag.setItemDamage(bombCountBag);
+            ItemStack bag = findNonFullBombBag(player);
+
+            if (bag.isEmpty())
+            {
+                break;
+            }
+
+            int bombCount = LGItemBombBag.getBombCount(bag);
+            int space = LGItemBombBag.getCapacity() - bombCount;
+            int amount = Math.min(stack.getCount(), space);
+
+            if (amount <= 0)
+            {
+                break;
+            }
+
+            LGItemBombBag.setBombCount(bag, bombCount + amount);
             bag.setAnimationsToGo(5);
-            stack.setCount(bombCountItem);
+            stack.shrink(amount);
+            collected = true;
+        }
+
+        if (collected)
+        {
+            player.inventory.markDirty();
             player.getEntityWorld().playSound(null, player.getPosition(), SoundEvents.ENTITY_ITEM_PICKUP, SoundCategory.PLAYERS, 0.2F, 0.4F);
-            event.setResult(Event.Result.ALLOW);
+
+            if (stack.isEmpty())
+            {
+                event.setResult(Event.Result.ALLOW);
+            }
         }
     }
 
@@ -51,13 +79,15 @@ public class LGBombEvent
                 if (shooter.isSneaking())
                 {
                     ItemStack bombBag = findNonEmptyBombBag(shooter);
-                    if (bombBag != ItemStack.EMPTY)
+                    if (!bombBag.isEmpty())
                     {
-                        if (!shooter.capabilities.isCreativeMode) bombBag.setItemDamage(bombBag.getItemDamage() + 1);
                         LGEntityBomb eb = new LGEntityBomb(shooter.world, shooter, 80);
-                        shooter.world.spawnEntity(eb);
+                        if (!shooter.world.spawnEntity(eb)) return;
+                        if (!shooter.capabilities.isCreativeMode)
+                        {
+                            LGItemBombBag.setBombCount(bombBag, LGItemBombBag.getBombCount(bombBag) - 1);
+                        }
                         eb.startRiding(arrow);
-                        arrow.setFire(100);
                         arrow.addVelocity(-arrow.motionX * 0.4D, -arrow.motionY * 0.4D, -arrow.motionZ * 0.4D);
                         arrow.velocityChanged = true;
                     }
@@ -71,7 +101,10 @@ public class LGBombEvent
         NonNullList<ItemStack> inv = player.inventory.mainInventory;
         for (ItemStack stack : inv)
         {
-            if (!stack.isEmpty() && stack.getItem() == LGItems.BOMB_BAG && stack.getItemDamage() > 0) return stack;
+            if (!stack.isEmpty() && stack.getItem() == LGItems.BOMB_BAG && LGItemBombBag.getBombCount(stack) < LGItemBombBag.getCapacity())
+            {
+                return stack;
+            }
         }
         return ItemStack.EMPTY;
     }
@@ -81,7 +114,10 @@ public class LGBombEvent
         NonNullList<ItemStack> inv = player.inventory.mainInventory;
         for (ItemStack stack : inv)
         {
-            if (!stack.isEmpty() && stack.getItem() == LGItems.BOMB_BAG && stack.getItemDamage() < stack.getMaxDamage()) return stack;
+            if (!stack.isEmpty() && stack.getItem() == LGItems.BOMB_BAG && LGItemBombBag.getBombCount(stack) > 0)
+            {
+                return stack;
+            }
         }
         return ItemStack.EMPTY;
     }

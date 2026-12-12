@@ -26,7 +26,7 @@ public class LGConfig
 
         @Config.Name("Bomb Bag Capacity")
         @Config.Comment("Amount of bombs a bomb bag can hold")
-        @Config.RangeInt(min = 1)
+        @Config.RangeInt(min = 1, max = 999)
         public int bombBagCapacity = 50;
 
         @Config.Name("Bomb Damage")
@@ -74,6 +74,10 @@ public class LGConfig
         @Config.Comment("Plays an additional sound when emeralds are picked up")
         public boolean emeraldPickupSound = true;
 
+        @Config.Name("Enable Fill Recipes")
+        @Config.Comment("Allows bomb bags and quivers to be loaded through the crafting grid")
+        public boolean enableFillRecipes = true;
+
         @Config.Name("Ender Medallion Damage")
         @Config.Comment("Damage dealt by the ender medallion")
         @Config.RangeDouble(min = 0)
@@ -118,7 +122,7 @@ public class LGConfig
 
         @Config.Name("Quiver Capacity")
         @Config.Comment("Amount of arrows a quiver can hold")
-        @Config.RangeInt(min = 1)
+        @Config.RangeInt(min = 1, max = 999)
         public int quiverCapacity = 200;
 
         @Config.Name("Special Drops")

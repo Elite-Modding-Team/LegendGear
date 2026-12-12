@@ -191,7 +191,10 @@ public class LGEntityBomb extends Entity implements IEntityAdditionalSpawnData
             fizzle();
             return;
         }
-        this.move(MoverType.SELF, this.motionX, this.motionY, this.motionZ);
+        if (this.getRidingEntity() == null)
+        {
+            this.move(MoverType.SELF, this.motionX, this.motionY, this.motionZ);
+        }
         if (this.world.isRemote) this.world.spawnParticle(EnumParticleTypes.SMOKE_NORMAL, this.posX, this.posY + 0.5D, this.posZ, 0.0D, 0.0D, 0.0D);
         this.motionY -= 0.03999999910593033D;
         float var2 = 0.98F;
@@ -226,18 +229,12 @@ public class LGEntityBomb extends Entity implements IEntityAdditionalSpawnData
         else if (this.getRidingEntity() instanceof EntityArrow)
         {
             EntityArrow ea = (EntityArrow) this.getRidingEntity();
-            this.motionX = ea.motionX;
-            this.motionY = ea.motionY;
-            this.motionZ = ea.motionZ;
-            setPosition(ea.posX, ea.posY, ea.posZ);
-            this.prevPosX = ea.prevPosX;
-            this.prevPosY = ea.prevPosY;
-            this.prevPosZ = ea.prevPosZ;
-            this.lastTickPosX = ea.lastTickPosX;
-            this.lastTickPosY = ea.lastTickPosY;
-            this.lastTickPosZ = ea.lastTickPosZ;
-            if (ea.arrowShake != 0) detonate();
             this.wasOnArrow = true;
+
+            if (ea.arrowShake != 0)
+            {
+                detonate();
+            }
         }
         else if (this.wasOnArrow)
         {

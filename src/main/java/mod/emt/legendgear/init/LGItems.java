@@ -4,6 +4,7 @@ import javax.annotation.Nonnull;
 
 import mod.emt.legendgear.block.LGBlockDungeonLock;
 import mod.emt.legendgear.spell.LGSpellRegistry;
+import net.minecraft.client.renderer.block.model.ModelBakery;
 import net.minecraft.client.renderer.block.model.ModelResourceLocation;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.EnumRarity;
@@ -211,6 +212,12 @@ public class LGItems
                     ModelLoader.setCustomModelResourceLocation(item, 3, new ModelResourceLocation("legendgear:emerald_dungeon_key", "inventory"));
                     ModelLoader.setCustomModelResourceLocation(item, 4, new ModelResourceLocation("legendgear:obsidian_dungeon_key", "inventory"));
                     ModelLoader.setCustomModelResourceLocation(item, 5, new ModelResourceLocation("legendgear:boss_dungeon_key", "inventory"));
+                }
+                else if (item == BOMB_BAG)
+                {
+                    ModelResourceLocation location = new ModelResourceLocation(item.getRegistryName(), "inventory");
+                    ModelLoader.setCustomMeshDefinition(item, stack -> location);
+                    ModelBakery.registerItemVariants(item, location);
                 }
                 else
                 {
