@@ -1,13 +1,16 @@
 {
-  "package": "mod.emt.legendgear.mixins" ,
-  "required": true ,
-  "target": "@env(DEFAULT)" ,
-  "minVersion": "0.8.5" ,
+  "package": "mod.emt.legendgear.mixins",
+  "required": true,
+  "target": "@env(DEFAULT)",
+  "minVersion": "0.8.5",
   "mixinextras": {
     "minVersion": "0.5.0-beta.5"
-  } ,
-  "compatibilityLevel": "JAVA_8" ,
-  "mixins": [] ,
-  "server": [] ,
+  },
+  "compatibilityLevel": "JAVA_8",
+  "mixins": [
+    "EntityArrowAccessor",
+    "ItemBowMixin"
+  ],
+  "server": [],
   "client": []
 }

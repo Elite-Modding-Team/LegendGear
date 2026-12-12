@@ -7,12 +7,10 @@ import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Items;
+import net.minecraft.init.SoundEvents;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.EnumActionResult;
-import net.minecraft.util.EnumHand;
-import net.minecraft.util.NonNullList;
+import net.minecraft.util.*;
 import net.minecraft.util.text.TextFormatting;
 import net.minecraft.world.World;
 
@@ -22,6 +20,7 @@ import mod.emt.legendgear.config.LGConfig;
 import mod.emt.legendgear.util.TooltipHelper;
 import org.jetbrains.annotations.NotNull;
 
+// TODO: Config list for additional bows to put?
 public class LGItemQuiver extends Item
 {
     public LGItemQuiver()
@@ -78,7 +77,7 @@ public class LGItemQuiver extends Item
             for (int i = 0; i < inventory.size(); i++)
             {
                 ItemStack stack = inventory.get(i);
-                if (!stack.isEmpty() && stack.getItem() == Items.ARROW)
+                if (!stack.isEmpty() && stack.getItem() == Items.ARROW && !stack.hasTagCompound())
                 {
                     int amount = Math.min(stack.getCount(), space);
 
@@ -111,6 +110,8 @@ public class LGItemQuiver extends Item
                     setArrowCount(quiverStack, count - inserted);
                     quiverStack.setAnimationsToGo(5);
                     player.inventory.markDirty();
+                    world.playSound(null, player.getPosition(), SoundEvents.ENTITY_IRONGOLEM_ATTACK, SoundCategory.PLAYERS, 0.4F, 0.9F + player.getRNG().nextFloat() / 2.0F);
+                    world.playSound(null, player.getPosition(), SoundEvents.ITEM_FLINTANDSTEEL_USE, SoundCategory.PLAYERS, 0.4F, 0.1F + player.getRNG().nextFloat() / 2.0F);
                     return new ActionResult<>(EnumActionResult.SUCCESS, quiverStack);
                 }
             }

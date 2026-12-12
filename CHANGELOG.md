@@ -23,6 +23,9 @@ Expanded Events and MixinBooter 10.7+ are now required for this mod to run.
 - Ported original Bomb Bag behavior, this means it will no longer utilize durability for the amount of bombs it has.
 - Bomb Bags and Quivers will now show a number on their inventory icons indicating the amount they have stored.
 - Restored the original bomb arrows, they will also no longer be set on fire.
+- Reworked Quiver, it will no longer utilize durability for the amount of arrows it has.
+- Firing arrows from a Quiver will now take arrows directly from it rather than spawn an arrow in the inventory.
+- The Quiver can now have priority over special arrows depending on where it is on your hotbar, similar to how vanilla arrows work.
 ### Fixed
 - Fixed bomb flowers, clay urns, and sword pedestals connecting to fences and walls.
 - Fixed Whirlwind Boots sprinting speed being slower and inconsistent compared to the original LegendGear.
