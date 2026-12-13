@@ -1,5 +1,6 @@
 package mod.emt.legendgear.client.render;
 
+import org.jetbrains.annotations.NotNull;
 import org.lwjgl.opengl.GL11;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BufferBuilder;
@@ -8,8 +9,8 @@ import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.entity.Render;
 import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumHandSide;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.MathHelper;
@@ -35,84 +36,66 @@ public class LGRenderHookshot extends Render<LGEntityHookshot>
     @Override
     public void doRender(LGEntityHookshot entity, double x, double y, double z, float entityYaw, float partialTicks)
     {
+        EntityPlayer player = entity.shooter;
+        if (player == null || !(player.getHeldItemMainhand().getItem() instanceof LGItemHookshot))
+        {
+            return;
+        }
+
+        Minecraft mc = Minecraft.getMinecraft();
+        boolean firstPerson = player == mc.player && mc.gameSettings.thirdPersonView == 0;
+        Vec3d hook = interpolate(entity, partialTicks);
+        Vec3d body = interpolate(player, partialTicks);
+        Vec3d eyes = body.add(0.0D, player.getEyeHeight(), 0.0D);
+        int side = player.getPrimaryHand() == EnumHandSide.RIGHT ? 1 : -1;
+        Vec3d hand;
+
+        if (firstPerson)
+        {
+            float fov = mc.gameSettings.fovSetting / 100.0F;
+            float yaw = player.prevRotationYaw + MathHelper.wrapDegrees(player.rotationYaw - player.prevRotationYaw) * partialTicks;
+            float pitch = player.prevRotationPitch + (player.rotationPitch - player.prevRotationPitch) * partialTicks;
+            hand = eyes.add(new Vec3d(-side * 0.5D * fov, -0.1D * fov, 0.4D).rotatePitch(-pitch * 0.017453292F).rotateYaw(-yaw * 0.017453292F));
+        }
+        else
+        {
+            float yaw = (player.prevRenderYawOffset + MathHelper.wrapDegrees(player.renderYawOffset - player.prevRenderYawOffset) * partialTicks) * 0.017453292F;
+            hand = body.add(-MathHelper.cos(yaw) * side * 0.35D - MathHelper.sin(yaw) * 0.8D, player.getEyeHeight() - 0.8D - (player.isSneaking() ? 0.1875D : 0.0D), -MathHelper.sin(yaw) * side * 0.35D + MathHelper.cos(yaw) * 0.8D);
+        }
+
+        double barbOffset = entity.getHookState() == LGEntityHookshot.ANCHORED_BLOCK || entity.getHookState() == LGEntityHookshot.ANCHORED_ENTITY ? 0.0D : 0.25D;
+
         GlStateManager.pushMatrix();
-        GlStateManager.translate(x, y + 0.25D, z);
+        GlStateManager.translate(x, y + barbOffset, z);
         GlStateManager.scale(0.8F, 0.8F, 0.8F);
+        GlStateManager.disableLighting();
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         drawBarb();
+        GlStateManager.enableLighting();
         GlStateManager.popMatrix();
 
-        EntityPlayer player = entity.shooter;
-        if (player != null)
-        {
-            Tessellator tessellator = Tessellator.getInstance();
-            BufferBuilder buffer = tessellator.getBuffer();
+        Vec3d delta = hand.subtract(hook.add(0.0D, barbOffset, 0.0D));
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder buffer = tessellator.getBuffer();
 
-            int k = player.getPrimaryHand() == EnumHandSide.RIGHT ? 1 : -1;
-            ItemStack itemstack = player.getHeldItemMainhand();
+        GlStateManager.disableTexture2D();
+        GlStateManager.disableLighting();
+        buffer.begin(GL11.GL_LINES, DefaultVertexFormats.POSITION_COLOR);
+        buffer.pos(x, y + barbOffset, z).color(0, 0, 0, 255).endVertex();
+        buffer.pos(x + delta.x, y + barbOffset + delta.y, z + delta.z).color(0, 0, 0, 255).endVertex();
+        tessellator.draw();
+        GlStateManager.enableLighting();
+        GlStateManager.enableTexture2D();
+        super.doRender(entity, x, y, z, entityYaw, partialTicks);
+    }
 
-            if (!(itemstack.getItem() instanceof LGItemHookshot))
-            {
-                k = -k;
-            }
-
-            float f7 = player.getSwingProgress(partialTicks);
-            float f8 = MathHelper.sin(MathHelper.sqrt(f7) * (float) Math.PI);
-            float f9 = (player.prevRenderYawOffset + (player.renderYawOffset - player.prevRenderYawOffset) * partialTicks) * 0.017453292F;
-            double d0 = MathHelper.sin(f9);
-            double d1 = MathHelper.cos(f9);
-            double d2 = k * 0.35D;
-            double d3;
-            double d4;
-            double d5;
-            double d6;
-
-            if ((this.renderManager.options == null || this.renderManager.options.thirdPersonView <= 0) && player == Minecraft.getMinecraft().player)
-            {
-                float f10 = this.renderManager.options.fovSetting;
-                f10 = f10 / 100.0F;
-                Vec3d vec3d = new Vec3d(k * -0.5D * f10, -0.1D * f10, 0.4D);
-                vec3d = vec3d.rotatePitch(-(player.prevRotationPitch + (player.rotationPitch - player.prevRotationPitch) * partialTicks) * 0.017453292F);
-                vec3d = vec3d.rotateYaw(-(player.prevRotationYaw + (player.rotationYaw - player.prevRotationYaw) * partialTicks) * 0.017453292F);
-                vec3d = vec3d.rotateYaw(f8 * 0.5F);
-                vec3d = vec3d.rotatePitch(-f8 * 0.7F);
-                d3 = player.prevPosX + (player.posX - player.prevPosX) * partialTicks + vec3d.x;
-                d4 = player.prevPosY + (player.posY - player.prevPosY) * partialTicks + vec3d.y;
-                d5 = player.prevPosZ + (player.posZ - player.prevPosZ) * partialTicks + vec3d.z;
-                d6 = player.getEyeHeight();
-            }
-            else
-            {
-                d3 = player.prevPosX + (player.posX - player.prevPosX) * partialTicks - d1 * d2 - d0 * 0.8D;
-                d4 = player.prevPosY + player.getEyeHeight() + (player.posY - player.prevPosY) * (double) partialTicks - 0.8D;
-                d5 = player.prevPosZ + (player.posZ - player.prevPosZ) * (double) partialTicks - d0 * d2 + d1 * 0.8D;
-                d6 = player.isSneaking() ? -0.1875D : 0.0D;
-            }
-
-            double d13 = entity.prevPosX + (entity.posX - entity.prevPosX) * partialTicks;
-            double d8 = entity.prevPosY + (entity.posY - entity.prevPosY) * partialTicks + 0.25D;
-            double d9 = entity.prevPosZ + (entity.posZ - entity.prevPosZ) * partialTicks;
-            double d10 = ((float) (d3 - d13));
-            double d11 = ((float) (d4 - d8)) + d6;
-            double d12 = ((float) (d5 - d9));
-            GlStateManager.disableTexture2D();
-            GlStateManager.disableLighting();
-            buffer.begin(3, DefaultVertexFormats.POSITION_COLOR);
-
-            for (int i1 = 0; i1 <= 1; ++i1)
-            {
-                buffer.pos(x + d10 * i1, y + d11 * (i1 * i1 + i1) * 0.5D + 0.25D, z + d12 * i1).color(0, 0, 0, 255).endVertex();
-            }
-
-            tessellator.draw();
-            GlStateManager.enableLighting();
-            GlStateManager.enableTexture2D();
-
-            super.doRender(entity, x, y, z, entityYaw, partialTicks);
-        }
+    private Vec3d interpolate(Entity entity, float partialTicks)
+    {
+        return new Vec3d(entity.lastTickPosX + (entity.posX - entity.lastTickPosX) * partialTicks, entity.lastTickPosY + (entity.posY - entity.lastTickPosY) * partialTicks, entity.lastTickPosZ + (entity.posZ - entity.lastTickPosZ) * partialTicks);
     }
 
     @Override
-    protected ResourceLocation getEntityTexture(LGEntityHookshot entity)
+    protected ResourceLocation getEntityTexture(@NotNull LGEntityHookshot entity)
     {
         return BARB_TEXTURE;
     }
@@ -127,7 +110,7 @@ public class LGRenderHookshot extends Render<LGEntityHookshot>
         float maxV = 1.0F;
 
         GlStateManager.rotate(180.0F - renderManager.playerViewY, 0.0F, 1.0F, 0.0F);
-        GlStateManager.rotate(-renderManager.playerViewX, 1.0F, 0.0F, 0.0F);
+        GlStateManager.rotate((Minecraft.getMinecraft().gameSettings.thirdPersonView == 2 ? -1.0F : 1.0F) * -renderManager.playerViewX, 1.0F, 0.0F, 0.0F);
 
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder buffer = tessellator.getBuffer();

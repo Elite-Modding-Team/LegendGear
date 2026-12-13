@@ -1,6 +1,5 @@
 Known Issues:
-- Hookshot can be janky, there's a chance it will not fire a projectile at all or spam the firing sound.
-- Particles have wrong positions in several parts of the mod
+- Hookshot can be janky, it had some recent improvements at least. Before there's a chance that it would not fire a projectile at all or spam the firing sound. These bugs still need to be tested to see if they're properly fixed.
 
 Left to Port:
 

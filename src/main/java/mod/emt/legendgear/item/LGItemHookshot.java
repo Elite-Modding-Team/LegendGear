@@ -1,5 +1,6 @@
 package mod.emt.legendgear.item;
-
+import mod.emt.legendgear.LegendGear;
+import mod.emt.legendgear.entity.LGEntityHookshot;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.SoundEvents;
@@ -10,68 +11,141 @@ import net.minecraft.util.*;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
-
-import mod.emt.legendgear.LegendGear;
-import mod.emt.legendgear.entity.LGEntityHookshot;
+import org.jetbrains.annotations.NotNull;
 
 public class LGItemHookshot extends Item
 {
     private static final String NBT_CAST = "cast";
     private static final ResourceLocation RL_CAST = new ResourceLocation(LegendGear.MOD_ID, NBT_CAST);
-
     public static boolean isCast(ItemStack stack)
     {
         NBTTagCompound nbt = stack.getTagCompound();
-        return nbt != null && nbt.getBoolean(NBT_CAST);
+        return nbt != null && !stack.isEmpty() && stack.hasTagCompound() && nbt.getBoolean(NBT_CAST);
     }
 
     public static void setCast(ItemStack stack, boolean cast)
     {
-        NBTTagCompound nbt = stack.getTagCompound();
-        if (nbt == null)
+        if (stack.isEmpty() || !(stack.getItem() instanceof LGItemHookshot))
         {
-            nbt = new NBTTagCompound();
-            stack.setTagCompound(nbt);
+            return;
         }
-        nbt.setBoolean(NBT_CAST, cast);
+
+        NBTTagCompound tag = stack.getTagCompound();
+        if (cast)
+        {
+            if (tag == null)
+            {
+                tag = new NBTTagCompound();
+                stack.setTagCompound(tag);
+            }
+
+            tag.setBoolean(NBT_CAST, true);
+        }
+        else if (tag != null)
+        {
+            tag.removeTag(NBT_CAST);
+            if (tag.isEmpty())
+            {
+                stack.setTagCompound(null);
+            }
+        }
     }
 
     public LGItemHookshot()
     {
-        this.setMaxDamage(256);
-        this.setMaxStackSize(1);
-        this.setFull3D();
-        this.addPropertyOverride(RL_CAST, (stack, world, entity) -> isCast(stack) ? 1.0F : 0.0F);
+        setMaxDamage(256);
+        setMaxStackSize(1);
+        setFull3D();
+        addPropertyOverride(RL_CAST, (stack, world, entity) -> isCast(stack) ? 1.0F : 0.0F);
+    }
+
+    private LGEntityHookshot findHook(World world, EntityPlayer player)
+    {
+        for (Entity e : world.loadedEntityList)
+        {
+            if (e instanceof LGEntityHookshot && !e.isDead && ((LGEntityHookshot) e).shooter == player)
+            {
+                return (LGEntityHookshot) e;
+            }
+        }
+
+        return null;
     }
 
     @Override
-    public ActionResult<ItemStack> onItemRightClick(World world, EntityPlayer player, EnumHand hand)
+    public @NotNull ActionResult<ItemStack> onItemRightClick(@NotNull World world, EntityPlayer player, @NotNull EnumHand hand)
     {
-        if (hand == EnumHand.OFF_HAND) return new ActionResult<>(EnumActionResult.PASS, player.getHeldItem(hand));
-
         ItemStack stack = player.getHeldItem(hand);
-        if (isCast(stack))
+        if (hand != EnumHand.MAIN_HAND)
         {
-            if (!world.isRemote)
-            {
-                stack.damageItem(1, player);
-            }
-            setCast(stack, false);
+            return new ActionResult<>(EnumActionResult.PASS, stack);
         }
-        else
+
+        LGEntityHookshot active = findHook(world, player);
+        if (active != null || (world.isRemote && isCast(stack)))
         {
-            if (!world.isRemote)
+            return new ActionResult<>(EnumActionResult.FAIL, stack);
+        }
+
+        if (player.isRiding() || player.isSpectator())
+        {
+            return new ActionResult<>(EnumActionResult.FAIL, stack);
+        }
+
+        if (world.isRemote)
+        {
+            return new ActionResult<>(EnumActionResult.SUCCESS, stack);
+        }
+
+        setCast(stack, false);
+
+        LGEntityHookshot hook = new LGEntityHookshot(world, player);
+        hook.shootHookshot(player.rotationPitch, player.rotationYaw, LGEntityHookshot.fireSpeed, 0.0F);
+        if (world.spawnEntity(hook))
+        {
+            stack.damageItem(1, player);
+            if (stack.isEmpty())
             {
-                LGEntityHookshot hook = new LGEntityHookshot(world, player);
-                world.spawnEntity(hook);
-                hook.shootHookshot(player, player.rotationPitch, player.rotationYaw, 1.5F, 1.0F);
-                world.playSound(null, player.posX, player.posY, player.posZ, SoundEvents.ENTITY_ITEM_BREAK, SoundCategory.PLAYERS, 1.0F, 0.25F);
+                hook.setDead();
             }
-            setCast(stack, true);
-            player.getCooldownTracker().setCooldown(this, 40);
+            else
+            {
+                setCast(stack, true);
+            }
+
+            world.playSound(null, player.posX, player.posY, player.posZ, SoundEvents.ENTITY_ITEM_BREAK, SoundCategory.PLAYERS, 1.0F, 0.25F);
         }
 
         return new ActionResult<>(EnumActionResult.SUCCESS, stack);
+    }
+
+    @Override
+    public void onUpdate(@NotNull ItemStack stack, @NotNull World world, @NotNull Entity entity, int slot, boolean selected)
+    {
+        super.onUpdate(stack, world, entity, slot, selected);
+        if (world.isRemote || !isCast(stack))
+        {
+            return;
+        }
+
+        if (!(entity instanceof EntityPlayer))
+        {
+            setCast(stack, false);
+            return;
+        }
+
+        EntityPlayer player = (EntityPlayer) entity;
+        LGEntityHookshot hook = findHook(world, player);
+
+        if (!selected || player.getHeldItemMainhand() != stack || hook == null || !hook.ownsStack(stack))
+        {
+            if (hook != null && hook.ownsStack(stack) && (!selected || player.getHeldItemMainhand() != stack))
+            {
+                hook.cancel();
+            }
+
+            setCast(stack, false);
+        }
     }
 
     @Override
@@ -86,15 +160,5 @@ public class LGItemHookshot extends Item
     public boolean shouldRotateAroundWhenRendering()
     {
         return true;
-    }
-
-    @Override
-    public void onUpdate(ItemStack stack, World worldIn, Entity entityIn, int itemSlot, boolean isSelected)
-    {
-        super.onUpdate(stack, worldIn, entityIn, itemSlot, isSelected);
-        if (!isSelected)
-        {
-            setCast(stack, false);
-        }
     }
 }
