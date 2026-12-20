@@ -4,6 +4,7 @@ import mod.emt.legendgear.LegendGear;
 import mod.emt.legendgear.augment.*;
 import mod.emt.legendgear.recipe.RecipeMedallionAugment;
 import net.minecraft.item.crafting.IRecipe;
+import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.event.RegistryEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
@@ -19,10 +20,10 @@ public class LGAugments {
 
     public static void registerAugments()
     {
-        MedallionAugmentRegistry.register(EARTH_MEDALLION, new AugmentEarthMedallion());
-        MedallionAugmentRegistry.register(ENDER_MEDALLION, new AugmentEnderMedallion());
-        MedallionAugmentRegistry.register(FIRE_MEDALLION, new AugmentFireMedallion());
-        MedallionAugmentRegistry.register(WIND_MEDALLION, new AugmentWindMedallion());
+        MedallionAugmentRegistry.register(EARTH_MEDALLION, new AugmentEarthMedallion(), new ResourceLocation(LegendGear.MOD_ID, "textures/items/earth_medallion.png"));
+        MedallionAugmentRegistry.register(ENDER_MEDALLION, new AugmentEnderMedallion(), new ResourceLocation(LegendGear.MOD_ID, "textures/items/ender_medallion.png"));
+        MedallionAugmentRegistry.register(FIRE_MEDALLION, new AugmentFireMedallion(), new ResourceLocation(LegendGear.MOD_ID, "textures/items/fire_medallion.png"));
+        MedallionAugmentRegistry.register(WIND_MEDALLION, new AugmentWindMedallion(), new ResourceLocation(LegendGear.MOD_ID, "textures/items/wind_medallion.png"));
     }
 
     @SubscribeEvent
