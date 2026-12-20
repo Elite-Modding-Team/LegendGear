@@ -29,7 +29,7 @@ Most of the mod's content is heavily inspired after classic games like the Legen
 - **Quiver:** Arrows picked up will be stored into the quiver until it's full. Right-click to store arrows into it or sneak and right-click to remove arrows from it.
 - **Slime Sword:** It's a sword that does no damage. WOW!
 - **Spotting Scope:** Hold down right-click to zoom. Quickly right-click to temporarily mark a location instead.
-- **Starglass Sword:** All attacks with this sword have a 50% chance to deal a critical hit.
+- **Starglass Sword:** All attacks with this sword have a 50% chance to deal a critical hit. Critical hits will also deal 2x damage.
 
 ## Medallions
 
@@ -59,7 +59,7 @@ Special equipment created with the power of the medallions.
 Fully charged medallions can be applied to tools by simply putting it and the tool of your choice into the crafting grid. Medallion Augments act similar to enchantments and will allow the tool to activate a special ability by holding right-click to charge it and then left-clicking when it's fully charged (or right-clicking when the tool is in the offhand slot).
 
 - **Earth:** Causes a shockwave around you that knocks back mobs. Deals the damage of your tool multiplied by 1.5.
-- **Ender:** Teleports to the mob you're looking at (even through walls!) but you will be teleported back after hitting a mob or after at least three seconds has passed. You will always deal a critical hit while under this state.
+- **Ender:** Teleports to the mob you're looking at (even through walls!) but you will be teleported back after hitting a mob or after at least three seconds has passed. You will always deal a critical hit by 2x the amount of damage while under this state.
 - **Fire:** Shoots a fiery projectile that burns mobs. Deals the damage of your tool.
 - **Wind:** Shoots a windy projectile that heavily pushes nearby mobs, items, and experience orbs. Deals no damage.
 

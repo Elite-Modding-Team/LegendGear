@@ -27,6 +27,7 @@ Expanded Events and MixinBooter 10.7+ are now required for this mod to run.
 - Firing arrows from a Quiver will now take arrows directly from it rather than spawn an arrow in the inventory.
 - The Quiver can now have priority over special arrows depending on where it is on your hotbar, similar to how vanilla arrows work.
 - Improved Hookshot, it should now be more responsive than it was previously.
+- Starglass Sword and Ender Medallion augment will now deal 2x the amount of damage when they deal a critical hit.
 ### Fixed
 - Fixed bomb flowers, clay urns, and sword pedestals connecting to fences and walls.
 - Fixed Whirlwind Boots sprinting speed being slower and inconsistent compared to the original LegendGear.
